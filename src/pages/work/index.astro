@@ -31,7 +31,7 @@ import Motif from '../../components/ui/Motif.astro';
 import Button from '../../components/ui/Button.astro';
 import Eyebrow from '../../components/ui/Eyebrow.astro';
 import TextLink from '../../components/ui/TextLink.astro';
-import { Image } from 'astro:assets';
+import Picture from '../../components/ui/Picture.astro';
 import { PAGES, SERVICES, WORK_COPY } from '../../data/site';
 import { published, projectKind, KIND_LABEL, hasSamples } from '../../data/projects';
 import { breadcrumb } from '../../lib/schema';
@@ -165,7 +165,7 @@ const counts: [string, string][] = [
                       <span class="work-media__window">
                         <span class="work-media__inner" data-media-inner>
                           {p.image ? (
-                            <Image
+                            <Picture
                               src={p.image.wide}
                               alt=""
                               widths={[640, 960, 1280, 1600]}

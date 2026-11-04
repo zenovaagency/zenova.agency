@@ -2,7 +2,7 @@
 import Eyebrow from '../ui/Eyebrow.astro';
 import TextLink from '../ui/TextLink.astro';
 import { SERVICES } from '../../data/site';
-import { Image } from 'astro:assets';
+import Picture from '../ui/Picture.astro';
 import { published, projectKind, type Project } from '../../data/projects';
 
 /**
@@ -118,7 +118,7 @@ const concepts = of('concept');
                   <article class="concept card-paper relative flex w-full flex-col overflow-hidden">
                     <div class="relative p-2.5">
                       {p.image && (
-                        <Image
+                        <Picture
                           src={p.image.wide}
                           alt=""
                           widths={[400, 640, 900]}

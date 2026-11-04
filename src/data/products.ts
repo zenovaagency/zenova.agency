@@ -23,9 +23,7 @@
  * render one block per entry, so an empty slot would be visible.
  */
 
-import type { ImageMetadata } from 'astro';
-import truplexyWide from '../assets/works/truplexy-wide.webp';
-import truplexyFull from '../assets/works/truplexy.webp';
+import { TRUPLEXY_IMAGES, type AnyImage } from '../lib/remote-image';
 
 export interface Product {
   slug: string;
@@ -50,7 +48,12 @@ export interface Product {
   docsUrl?: string;
   /** The /work write-up of how it was built, if there is one. */
   caseStudy?: string;
-  image: { wide: ImageMetadata; full: ImageMetadata; alt: string };
+  /**
+   * `wide` is shown in the home Products band, `full` on /products. Each
+   * opens itself in the viewer. Live images from the product's own site
+   * (lib/remote-image.ts) keep both current without a rebuild.
+   */
+  image: { wide: AnyImage; full: AnyImage; alt: string; fullAlt?: string };
 }
 
 export const PRODUCTS: Product[] = [
@@ -88,9 +91,10 @@ export const PRODUCTS: Product[] = [
     docsUrl: 'https://truplexy.com/docs',
     caseStudy: '/work/truplexy',
     image: {
-      wide: truplexyWide,
-      full: truplexyFull,
-      alt: 'The Truplexy website: the home page headline "Every channel. One platform.", the pricing page, the channels directory and the setup docs.',
+      wide: TRUPLEXY_IMAGES.inbox,
+      full: TRUPLEXY_IMAGES.handoff,
+      alt: TRUPLEXY_IMAGES.inbox.alt,
+      fullAlt: TRUPLEXY_IMAGES.handoff.alt,
     },
   },
 ];

@@ -17,7 +17,8 @@ import { viewerAttrs } from '../../lib/viewer-attrs';
  * header of data/products.ts for what is deliberately left out.
  */
 const host = (url: string) => new URL(url).host;
-const zooms = await Promise.all(PRODUCTS.map((p) => viewerAttrs(p.image.full, p.image.alt)));
+// The zoom opens the picture that is shown, not a different one.
+const zooms = await Promise.all(PRODUCTS.map((p) => viewerAttrs(p.image.wide, p.image.alt)));
 const statusLabel = { live: 'Live', beta: 'Beta', waitlist: 'Waitlist' } as const;
 ---
 

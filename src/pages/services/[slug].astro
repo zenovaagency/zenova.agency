@@ -24,7 +24,7 @@ import Accordion from '../../components/ui/Accordion.astro';
 import ServiceVisual from '../../components/ui/ServiceVisual.astro';
 import TextLink from '../../components/ui/TextLink.astro';
 import Button from '../../components/ui/Button.astro';
-import { Image } from 'astro:assets';
+import Picture from '../../components/ui/Picture.astro';
 import {
   AGENCY_FAQS,
   DELIVERABLES,
@@ -355,7 +355,7 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
                   <article class="deliv relative h-full">
                     {p.image && (
                       <div class="deliv__art">
-                        <Image src={p.image.wide} alt="" widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 90vw" loading="lazy" class="aspect-[3/2] h-full w-full object-cover" />
+                        <Picture src={p.image.wide} alt="" widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 90vw" loading="lazy" class="aspect-[3/2] h-full w-full object-cover" />
                       </div>
                     )}
                     <div class="p-7">

@@ -33,15 +33,15 @@
  * half finished: drafts never reach getStaticPaths, so they cannot be linked
  * to, indexed, or reached by guessing the URL.
  *
- * IMAGES live in src/assets/works/ and are imported, so astro:assets resizes
- * and re-encodes them at build. scripts/works-art.mjs produces them, at the
- * ratio of each frame they appear in.
+ * IMAGES for the concepts live in src/assets/works/ and are imported, so
+ * astro:assets resizes and re-encodes them at build. scripts/works-art.mjs
+ * produces them, at the ratio of each frame they appear in. Truplexy is a live
+ * site, so its images are hotlinked from truplexy.com (lib/remote-image.ts)
+ * and stay current without a rebuild.
  */
 
 import type { MotifKind, ServiceSlug } from './site';
-import truplexy from '../assets/works/truplexy.webp';
-import truplexySmall from '../assets/works/truplexy-small.webp';
-import truplexyWide from '../assets/works/truplexy-wide.webp';
+import { TRUPLEXY_IMAGES, type AnyImage } from '../lib/remote-image';
 import nexaProperties from '../assets/works/nexa-properties.webp';
 import nexaPropertiesSmall from '../assets/works/nexa-properties-small.webp';
 import nexaPropertiesWide from '../assets/works/nexa-properties-wide.webp';
@@ -119,12 +119,16 @@ export interface Project {
    * .mosaic--img in work/index.astro.
    */
   image?: {
-    src: ImageMetadata;
-    small: ImageMetadata;
-    wide: ImageMetadata;
-    full: ImageMetadata;
+    src: AnyImage;
+    small: AnyImage;
+    wide: AnyImage;
+    full: AnyImage;
     alt: string;
+    /** Alt for `full`, when it is a different picture from `wide`. */
+    fullAlt?: string;
   };
+  /** Absolute URL of a 1200×630 social card for the detail page. Defaults to the site's. */
+  ogImage?: { src: string; alt: string };
 }
 
 export const PROJECTS: Project[] = [
@@ -137,12 +141,14 @@ export const PROJECTS: Project[] = [
     url: 'https://truplexy.com',
     motif: 'inbox',
     image: {
-      src: truplexy,
-      small: truplexySmall,
-      wide: truplexyWide,
-      full: truplexy,
-      alt: 'The Truplexy website: the home page headline "Every channel. One platform.", the pricing page, the channels directory and the setup docs.',
+      src: TRUPLEXY_IMAGES.inbox,
+      small: TRUPLEXY_IMAGES.inbox,
+      wide: TRUPLEXY_IMAGES.inbox,
+      full: TRUPLEXY_IMAGES.handoff,
+      alt: TRUPLEXY_IMAGES.inbox.alt,
+      fullAlt: TRUPLEXY_IMAGES.handoff.alt,
     },
+    ogImage: { src: TRUPLEXY_IMAGES.ogCard.src, alt: TRUPLEXY_IMAGES.ogCard.alt },
     summary:
       'Our own AI customer support platform: one assistant on every channel, one inbox for the team, a person when it matters.',
     intro:
