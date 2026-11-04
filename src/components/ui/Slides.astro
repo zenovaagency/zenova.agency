@@ -3,8 +3,9 @@
  * A set of pictures shown one at a time in the same frame, crossfading on a
  * timer. Used for Truplexy's live images (lib/remote-image.ts → Gallery).
  *
- * - The frame takes the first slide's ratio; a slide of another ratio is
- *   fitted whole inside it on the gallery's background, never cropped.
+ * - The frame takes the tallest slide's ratio, whatever the order, so every
+ *   slide fits whole: a wider one sits on the gallery's background above and
+ *   below, never cropped and never pillarboxed.
  * - Dots pick a slide; the pause button stops the timer (WCAG 2.2.2). The
  *   timer also holds while the pointer or focus is on it, while it is off
  *   screen or the tab is hidden, and never starts under reduced motion.
@@ -47,7 +48,10 @@ const {
   interval = 5000,
 } = Astro.props;
 
-const first = slides[0].image;
+// The tallest slide sets the frame, so no slide is cropped or pillarboxed.
+const frame = slides
+  .map((s) => s.image)
+  .reduce((tallest, img) => (img.height / img.width > tallest.height / tallest.width ? img : tallest));
 const many = slides.length > 1;
 const Frame = zooms ? 'button' : 'div';
 const frameAttrs = zooms
@@ -66,7 +70,7 @@ const frameAttrs = zooms
   style={`--slides-bg:${background}`}
 >
   <Frame class:list={['slides-frame', zooms && 'slides-frame--zoom']} {...frameAttrs}>
-    <span class="slides-stack" style={`aspect-ratio:${first.width} / ${first.height}`}>
+    <span class="slides-stack" style={`aspect-ratio:${frame.width} / ${frame.height}`}>
       {
         slides.map((s, i) => (
           <Picture

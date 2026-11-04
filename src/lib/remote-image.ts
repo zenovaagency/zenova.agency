@@ -58,8 +58,8 @@ export interface Slide {
 
 /**
  * Pictures shown in turn in one frame (components/ui/Slides.astro).
- * `background` fills the frame where a slide's ratio differs from the first
- * slide's, so it should match the pictures' own background.
+ * `background` fills the frame around a slide wider than the frame, so it
+ * should match the pictures' own background.
  */
 export interface Gallery {
   background?: string;
@@ -68,8 +68,8 @@ export interface Gallery {
 
 const slide = ({ alt, ...image }: RemoteImage & { alt: string }): Slide => ({ image, alt });
 
-/** All three, in turn: the inbox first, as the most telling picture of the product. */
+/** All three, in turn: the social card's headline first, then the inbox and the handoff. */
 export const TRUPLEXY_GALLERY: Gallery = {
   background: '#f6f3ee',
-  slides: [slide(TRUPLEXY_IMAGES.inbox), slide(TRUPLEXY_IMAGES.handoff), slide(TRUPLEXY_IMAGES.ogCard)],
+  slides: [slide(TRUPLEXY_IMAGES.ogCard), slide(TRUPLEXY_IMAGES.inbox), slide(TRUPLEXY_IMAGES.handoff)],
 };
