@@ -23,7 +23,7 @@
  * render one block per entry, so an empty slot would be visible.
  */
 
-import { TRUPLEXY_IMAGES, type AnyImage } from '../lib/remote-image';
+import { TRUPLEXY_GALLERY, type Gallery } from '../lib/remote-image';
 
 export interface Product {
   slug: string;
@@ -49,11 +49,11 @@ export interface Product {
   /** The /work write-up of how it was built, if there is one. */
   caseStudy?: string;
   /**
-   * `wide` is shown in the home Products band, `full` on /products. Each
-   * opens itself in the viewer. Live images from the product's own site
-   * (lib/remote-image.ts) keep both current without a rebuild.
+   * The pictures that rotate in the home Products band and on /products.
+   * Live images from the product's own site (lib/remote-image.ts) keep them
+   * current without a rebuild.
    */
-  image: { wide: AnyImage; full: AnyImage; alt: string; fullAlt?: string };
+  gallery: Gallery;
 }
 
 export const PRODUCTS: Product[] = [
@@ -90,11 +90,6 @@ export const PRODUCTS: Product[] = [
     url: 'https://truplexy.com',
     docsUrl: 'https://truplexy.com/docs',
     caseStudy: '/work/truplexy',
-    image: {
-      wide: TRUPLEXY_IMAGES.inbox,
-      full: TRUPLEXY_IMAGES.handoff,
-      alt: TRUPLEXY_IMAGES.inbox.alt,
-      fullAlt: TRUPLEXY_IMAGES.handoff.alt,
-    },
+    gallery: TRUPLEXY_GALLERY,
   },
 ];

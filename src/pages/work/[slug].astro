@@ -25,6 +25,7 @@ import Button from '../../components/ui/Button.astro';
 import TextLink from '../../components/ui/TextLink.astro';
 import ImageViewer from '../../components/ui/ImageViewer.astro';
 import Picture from '../../components/ui/Picture.astro';
+import Slides from '../../components/ui/Slides.astro';
 import { SERVICES, type Service } from '../../data/site';
 import { published, projectKind, KIND_LABEL, type Project } from '../../data/projects';
 import { breadcrumb } from '../../lib/schema';
@@ -64,10 +65,11 @@ const typeLabel =
 
 const title = `${project.title} — ${service.title} | Zenova`;
 
-// The showcase opens the whole image, uncropped, in the page's viewer.
-const zoom = project.image
-  ? await viewerAttrs(project.image.full, project.image.fullAlt ?? project.image.alt)
-  : undefined;
+// The showcase opens the whole image, uncropped, in the page's viewer. A
+// gallery gets one viewer target per slide, so the zoom opens the one shown.
+const gallery = project.gallery;
+const zoom = project.image && !gallery ? await viewerAttrs(project.image.full, project.image.alt) : undefined;
+const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(s.image, s.alt))) : undefined;
 ---
 
 <Base title={title} description={project.summary} image={project.ogImage?.src} imageAlt={project.ogImage?.alt}>
@@ -168,7 +170,21 @@ const zoom = project.image
       <div class="container-z">
         <div class="case-frame" data-reveal>
           {
-            project.image ? (
+            gallery ? (
+              <div class="case-slides">
+                <Slides
+                  slides={gallery.slides}
+                  background={gallery.background}
+                  label={`${project.title} screenshots`}
+                  zooms={zooms}
+                  zoomLabel={`View ${project.title} full size`}
+                  hint="View full showcase"
+                  widths={[800, 1200, 1600]}
+                  sizes="(min-width: 1280px) 1200px, 94vw"
+                  loading="eager"
+                />
+              </div>
+            ) : project.image ? (
               <button
                 type="button"
                 class="case-shot group"
@@ -347,7 +363,7 @@ const zoom = project.image
 
     <Cta />
 
-    {project.image && <ImageViewer />}
+    {(project.image || gallery) && <ImageViewer />}
   </main>
 
   <Footer />
@@ -423,6 +439,10 @@ const zoom = project.image
     box-shadow:
       0 1px 2px rgb(11 53 88 / 0.06),
       0 50px 100px -50px rgb(11 53 88 / 0.4);
+  }
+  .case-slides {
+    overflow: hidden;
+    border-radius: calc(var(--radius-xl) - 10px);
   }
   .case-shot {
     position: relative;

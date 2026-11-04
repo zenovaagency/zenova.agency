@@ -1,0 +1,339 @@
+---
+/**
+ * A set of pictures shown one at a time in the same frame, crossfading on a
+ * timer. Used for Truplexy's live images (lib/remote-image.ts → Gallery).
+ *
+ * - The frame takes the first slide's ratio; a slide of another ratio is
+ *   fitted whole inside it on the gallery's background, never cropped.
+ * - Dots pick a slide; the pause button stops the timer (WCAG 2.2.2). The
+ *   timer also holds while the pointer or focus is on it, while it is off
+ *   screen or the tab is hidden, and never starts under reduced motion.
+ * - With `zooms` (one viewerAttrs() result per slide) the frame is a button
+ *   that opens the slide currently shown in the page's <ImageViewer>.
+ *
+ * With JavaScript off, the first slide shows on its own.
+ */
+import Picture from './Picture.astro';
+import type { Slide } from '../../lib/remote-image';
+
+interface Props {
+  slides: Slide[];
+  /** What the set is, for the carousel's accessible name. */
+  label: string;
+  background?: string;
+  zooms?: Record<string, string>[];
+  /** Accessible name of the zoom button. */
+  zoomLabel?: string;
+  /** Visible label of the zoom hint. */
+  hint?: string;
+  widths?: number[];
+  sizes?: string;
+  /** Loading of the first slide; the rest are always lazy. */
+  loading?: 'eager' | 'lazy';
+  /** Milliseconds each slide stays up. */
+  interval?: number;
+}
+
+const {
+  slides,
+  label,
+  background = 'transparent',
+  zooms,
+  zoomLabel = 'View full size',
+  hint = 'View full size',
+  widths = [640, 960, 1280, 1600],
+  sizes = '(min-width: 1024px) 55vw, 92vw',
+  loading = 'lazy',
+  interval = 5000,
+} = Astro.props;
+
+const first = slides[0].image;
+const many = slides.length > 1;
+const Frame = zooms ? 'button' : 'div';
+const frameAttrs = zooms
+  ? { type: 'button', 'aria-haspopup': 'dialog', 'aria-label': zoomLabel, 'data-slides-zoom': '', ...zooms[0] }
+  : {};
+---
+
+<div
+  class="slides"
+  data-slides
+  data-interval={interval}
+  data-zooms={zooms && many ? JSON.stringify(zooms) : undefined}
+  role={many ? 'region' : undefined}
+  aria-roledescription={many ? 'carousel' : undefined}
+  aria-label={many ? label : undefined}
+  style={`--slides-bg:${background}`}
+>
+  <Frame class:list={['slides-frame', zooms && 'slides-frame--zoom']} {...frameAttrs}>
+    <span class="slides-stack" style={`aspect-ratio:${first.width} / ${first.height}`}>
+      {
+        slides.map((s, i) => (
+          <Picture
+            src={s.image}
+            alt={s.alt}
+            widths={widths}
+            sizes={sizes}
+            loading={i === 0 ? loading : 'lazy'}
+            class:list={['slides-img', i === 0 && 'is-active']}
+            aria-hidden={i === 0 ? undefined : 'true'}
+          />
+        ))
+      }
+    </span>
+    {
+      zooms && (
+        <span class="slides-hint mono" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {hint}
+        </span>
+      )
+    }
+  </Frame>
+
+  {
+    many && (
+      <div class="slides-controls" role="group" aria-label={`${label}: controls`}>
+        <button type="button" class="slides-play" data-slides-play aria-label="Pause slideshow">
+          <svg class="slides-icon-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor" /></svg>
+          <svg class="slides-icon-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor" /></svg>
+        </button>
+        {slides.map((_, i) => (
+          <button
+            type="button"
+            class="slides-dot"
+            data-slides-dot={i}
+            aria-label={`Show image ${i + 1} of ${slides.length}`}
+            aria-current={i === 0 ? 'true' : 'false'}
+          >
+            <span aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .slides {
+    position: relative;
+  }
+  .slides-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+  .slides-frame--zoom {
+    cursor: zoom-in;
+  }
+  .slides-frame--zoom:focus-visible {
+    outline: 2px solid var(--color-brand-text);
+    outline-offset: -4px;
+  }
+  .slides-stack {
+    display: grid;
+    width: 100%;
+    background: var(--slides-bg);
+  }
+  /* Rendered by <Picture>, a child component, so reached with :global. */
+  .slides-stack :global(.slides-img) {
+    grid-area: 1 / 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slides-stack :global(.slides-img.is-active) {
+    opacity: 1;
+  }
+
+  .slides-hint,
+  .slides-controls {
+    position: absolute;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-md);
+  }
+  .slides-hint {
+    right: 14px;
+    gap: 8px;
+    padding: 9px 14px;
+    transition:
+      background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    .slides-frame--zoom:hover .slides-hint {
+      background: var(--color-brand-text);
+      color: #ffffff;
+    }
+  }
+
+  .slides-controls {
+    left: 14px;
+    gap: 2px;
+    padding: 3px 8px 3px 3px;
+  }
+  .slides-play,
+  .slides-dot {
+    display: grid;
+    place-items: center;
+    height: 30px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .slides-play {
+    width: 30px;
+    color: var(--color-ink);
+    transition: background-color 200ms ease;
+  }
+  .slides-play:hover {
+    background: rgb(0 0 0 / 0.06);
+  }
+  .slides-play .slides-icon-play,
+  .slides[data-paused] .slides-play .slides-icon-pause {
+    display: none;
+  }
+  .slides[data-paused] .slides-play .slides-icon-play {
+    display: block;
+  }
+  .slides-dot {
+    width: 22px;
+  }
+  .slides-dot span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    opacity: 0.25;
+    transition:
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 320ms ease,
+      background-color 320ms ease;
+  }
+  .slides-dot:hover span {
+    opacity: 0.5;
+  }
+  .slides-dot[aria-current='true'] span {
+    width: 18px;
+    background: var(--color-brand-text);
+    opacity: 1;
+  }
+  .slides-play:focus-visible,
+  .slides-dot:focus-visible {
+    outline: 2px solid var(--color-brand-text);
+    outline-offset: 1px;
+  }
+
+  @media (max-width: 480px) {
+    .slides-hint {
+      font-size: 0;
+      gap: 0;
+      padding: 9px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slides-stack :global(.slides-img),
+    .slides-dot span {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-slides]')) {
+    const imgs = [...root.querySelectorAll<HTMLElement>('.slides-img')];
+    if (imgs.length < 2) continue;
+
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-slides-dot]')];
+    const play = root.querySelector<HTMLButtonElement>('[data-slides-play]')!;
+    const zoom = root.querySelector<HTMLElement>('[data-slides-zoom]');
+    const zooms: Record<string, string>[] | null = root.dataset.zooms ? JSON.parse(root.dataset.zooms) : null;
+    const interval = Number(root.dataset.interval) || 5000;
+
+    let current = 0;
+    let timer = 0;
+    // Paused by the visitor's button; starts paused under reduced motion.
+    let paused = reduced;
+    let hovered = false;
+    let focused = false;
+    let visible = false;
+
+    const show = (i: number) => {
+      current = (i + imgs.length) % imgs.length;
+      imgs.forEach((img, k) => {
+        const on = k === current;
+        img.classList.toggle('is-active', on);
+        if (on) img.removeAttribute('aria-hidden');
+        else img.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
+      // The viewer reads these at click time, so the zoom opens this slide.
+      if (zoom && zooms?.[current]) {
+        for (const [name, value] of Object.entries(zooms[current])) zoom.setAttribute(name, value);
+      }
+    };
+
+    const restart = () => {
+      window.clearInterval(timer);
+      timer = 0;
+      if (!paused && visible && !hovered && !focused && !document.hidden) {
+        timer = window.setInterval(() => show(current + 1), interval);
+      }
+    };
+
+    const setPaused = (value: boolean) => {
+      paused = value;
+      root.toggleAttribute('data-paused', paused);
+      play.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      restart();
+    };
+    setPaused(paused);
+
+    dots.forEach((dot, k) =>
+      dot.addEventListener('click', () => {
+        show(k);
+        restart();
+      }),
+    );
+    play.addEventListener('click', () => setPaused(!paused));
+
+    // Mouse only: a tap fires pointerenter with no matching leave.
+    root.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovered = true;
+      restart();
+    });
+    root.addEventListener('pointerleave', () => {
+      hovered = false;
+      restart();
+    });
+    root.addEventListener('focusin', () => {
+      focused = true;
+      restart();
+    });
+    root.addEventListener('focusout', (e) => {
+      focused = root.contains(e.relatedTarget as Node | null);
+      restart();
+    });
+    document.addEventListener('visibilitychange', restart);
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        restart();
+      },
+      { threshold: 0.3 },
+    ).observe(root);
+  }
+</script>

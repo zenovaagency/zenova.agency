@@ -49,3 +49,27 @@ export const TRUPLEXY_IMAGES = {
     alt: 'Truplexy: Every channel. One platform. A human-like AI assistant on every channel, and one platform for your team.',
   },
 } as const satisfies Record<string, RemoteImage & { alt: string }>;
+
+/** One picture in a rotating <Slides> set. */
+export interface Slide {
+  image: AnyImage;
+  alt: string;
+}
+
+/**
+ * Pictures shown in turn in one frame (components/ui/Slides.astro).
+ * `background` fills the frame where a slide's ratio differs from the first
+ * slide's, so it should match the pictures' own background.
+ */
+export interface Gallery {
+  background?: string;
+  slides: Slide[];
+}
+
+const slide = ({ alt, ...image }: RemoteImage & { alt: string }): Slide => ({ image, alt });
+
+/** All three, in turn: the inbox first, as the most telling picture of the product. */
+export const TRUPLEXY_GALLERY: Gallery = {
+  background: '#f6f3ee',
+  slides: [slide(TRUPLEXY_IMAGES.inbox), slide(TRUPLEXY_IMAGES.handoff), slide(TRUPLEXY_IMAGES.ogCard)],
+};

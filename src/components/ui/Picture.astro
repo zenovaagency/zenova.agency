@@ -4,26 +4,27 @@
  *   - a local astro:assets import → astro:assets <Image>, resized per srcset;
  *   - a live remote image → a plain <img> pointing at the remote URL, so it
  *     always shows the current file. Its width and height reserve the box.
+ * Any other attribute (aria-hidden, data-*) is passed through to the <img>.
  */
 import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
 import { isRemote, type AnyImage } from '../../lib/remote-image';
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height' | 'loading'> {
   src: AnyImage;
   alt: string;
   widths?: number[];
   sizes?: string;
   loading?: 'eager' | 'lazy';
-  class?: string;
 }
 
-const { src, alt, widths, sizes, loading = 'lazy', class: className } = Astro.props;
+const { src, alt, widths, sizes, loading = 'lazy', ...rest } = Astro.props;
 ---
 
 {
   isRemote(src) ? (
-    <img src={src.src} width={src.width} height={src.height} alt={alt} loading={loading} decoding="async" class={className} />
+    <img src={src.src} width={src.width} height={src.height} alt={alt} loading={loading} decoding="async" {...rest} />
   ) : (
-    <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} class={className} />
+    <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={loading} {...rest} />
   )
 }

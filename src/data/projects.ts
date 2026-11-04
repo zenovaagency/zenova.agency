@@ -41,7 +41,7 @@
  */
 
 import type { MotifKind, ServiceSlug } from './site';
-import { TRUPLEXY_IMAGES, type AnyImage } from '../lib/remote-image';
+import { TRUPLEXY_GALLERY, TRUPLEXY_IMAGES, type AnyImage, type Gallery } from '../lib/remote-image';
 import nexaProperties from '../assets/works/nexa-properties.webp';
 import nexaPropertiesSmall from '../assets/works/nexa-properties-small.webp';
 import nexaPropertiesWide from '../assets/works/nexa-properties-wide.webp';
@@ -124,9 +124,12 @@ export interface Project {
     wide: AnyImage;
     full: AnyImage;
     alt: string;
-    /** Alt for `full`, when it is a different picture from `wide`. */
-    fullAlt?: string;
   };
+  /**
+   * Pictures that rotate in the detail page's showcase instead of `image`,
+   * which still serves the cards on /work and the service pages.
+   */
+  gallery?: Gallery;
   /** Absolute URL of a 1200×630 social card for the detail page. Defaults to the site's. */
   ogImage?: { src: string; alt: string };
 }
@@ -144,10 +147,10 @@ export const PROJECTS: Project[] = [
       src: TRUPLEXY_IMAGES.inbox,
       small: TRUPLEXY_IMAGES.inbox,
       wide: TRUPLEXY_IMAGES.inbox,
-      full: TRUPLEXY_IMAGES.handoff,
+      full: TRUPLEXY_IMAGES.inbox,
       alt: TRUPLEXY_IMAGES.inbox.alt,
-      fullAlt: TRUPLEXY_IMAGES.handoff.alt,
     },
+    gallery: TRUPLEXY_GALLERY,
     ogImage: { src: TRUPLEXY_IMAGES.ogCard.src, alt: TRUPLEXY_IMAGES.ogCard.alt },
     summary:
       'Our own AI customer support platform: one assistant on every channel, one inbox for the team, a person when it matters.',

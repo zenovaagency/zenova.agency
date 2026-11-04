@@ -17,8 +17,10 @@ import { viewerAttrs } from '../../lib/viewer-attrs';
  * header of data/products.ts for what is deliberately left out.
  */
 const host = (url: string) => new URL(url).host;
-// The zoom opens the picture that is shown, not a different one.
-const zooms = await Promise.all(PRODUCTS.map((p) => viewerAttrs(p.image.wide, p.image.alt)));
+// One viewer target per slide; the zoom opens whichever slide is showing.
+const zooms = await Promise.all(
+  PRODUCTS.map((p) => Promise.all(p.gallery.slides.map((s) => viewerAttrs(s.image, s.alt)))),
+);
 const statusLabel = { live: 'Live', beta: 'Beta', waitlist: 'Waitlist' } as const;
 ---
 
@@ -75,11 +77,11 @@ const statusLabel = { live: 'Live', beta: 'Beta', waitlist: 'Waitlist' } as cons
 
             <div class="lg:col-span-7" data-reveal data-reveal-delay="0.08">
               <ProductShot
-                src={p.image.wide}
-                alt={p.image.alt}
+                gallery={p.gallery}
+                name={p.name}
                 domain={host(p.url)}
                 sizes="(min-width: 1024px) 55vw, 92vw"
-                zoom={zooms[i]}
+                zooms={zooms[i]}
               />
             </div>
           </div>
