@@ -1,9 +1,9 @@
 /**
  * Projects — the /work portfolio.
  *
- * WHAT IS IN HERE TODAY: one live product of our own (Truplexy) and three
- * design concepts (NEXA Properties, Savoré, HomeEase). None names a client,
- * and none claims a metric.
+ * WHAT IS IN HERE TODAY: one live product of our own (Truplexy) and five
+ * design concepts (Chefhome, Horizon Grove, SHOP.CO, 57Dentcare, Cravings).
+ * None names a client, and none claims a metric.
  *
  * WHY THAT MATTERS. The previous Zenova site shipped six fictional case
  * studies (Northwind Labs, Aperture Health, Stellar Capital, Cobalt Studio,
@@ -33,27 +33,20 @@
  * half finished: drafts never reach getStaticPaths, so they cannot be linked
  * to, indexed, or reached by guessing the URL.
  *
- * IMAGES for the concepts live in src/assets/works/ and are imported, so
- * astro:assets resizes and re-encodes them at build. scripts/works-art.mjs
- * produces them, at the ratio of each frame they appear in. Truplexy is a live
- * site, so its images are hotlinked from truplexy.com (lib/remote-image.ts)
- * and stay current without a rebuild.
+ * IMAGES for the concepts live in src/assets/works/ as one 1500x1350 (10:9)
+ * WebP each, named after the project, and are imported so astro:assets resizes
+ * and re-encodes them at build. Truplexy is a live site, so its images are
+ * hotlinked from truplexy.com (lib/remote-image.ts) and stay current without a
+ * rebuild.
  */
 
 import type { MotifKind, ServiceSlug } from './site';
 import { TRUPLEXY_GALLERY, TRUPLEXY_IMAGES, type AnyImage, type Gallery } from '../lib/remote-image';
-import nexaProperties from '../assets/works/nexa-properties.webp';
-import nexaPropertiesSmall from '../assets/works/nexa-properties-small.webp';
-import nexaPropertiesWide from '../assets/works/nexa-properties-wide.webp';
-import nexaPropertiesFull from '../assets/works/nexa-properties-full.webp';
-import savore from '../assets/works/savore.webp';
-import savoreSmall from '../assets/works/savore-small.webp';
-import savoreWide from '../assets/works/savore-wide.webp';
-import savoreFull from '../assets/works/savore-full.webp';
-import homeease from '../assets/works/homeease.webp';
-import homeeaseSmall from '../assets/works/homeease-small.webp';
-import homeeaseWide from '../assets/works/homeease-wide.webp';
-import homeeaseFull from '../assets/works/homeease-full.webp';
+import chefhome from '../assets/works/chefhome-grill-restaurant.webp';
+import horizonGrove from '../assets/works/horizon-grove-real-estate.webp';
+import shopCo from '../assets/works/shop-co-fashion-store.webp';
+import dentcare from '../assets/works/57dentcare-dental-clinic.webp';
+import cravings from '../assets/works/cravings-pizza-app.webp';
 
 export interface Project {
   slug: string;
@@ -111,12 +104,10 @@ export interface Project {
   /**
    * A screenshot or showcase. Preferred over the motif when set.
    *
-   * Three crops of the same work, one per tile frame on /work, so the picture
-   * fills its frame instead of being cut by it: `src` is the showcase at the
-   * feature tile's ratio, `small` and `wide` are the lead screen at 9:5 and
-   * 3:2. `full` is the whole showcase at its own ratio, shown uncropped on the
-   * detail page. scripts/works-art.mjs makes them; keep the ratios in step with
-   * .mosaic--img in work/index.astro.
+   * The four slots (`src`, `small`, `wide`, `full`) are separate so a project
+   * can supply a different crop per frame on /work and its detail page. The
+   * concepts all point at the same 10:9 export; the frames crop it with
+   * object-fit: cover.
    */
   image?: {
     src: AnyImage;
@@ -180,113 +171,187 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: 'nexa-properties',
+    slug: 'chefhome',
     draft: false,
     concept: true,
-    title: 'NEXA Properties',
+    title: 'Chefhome',
     service: 'web',
     year: '2026',
     motif: 'browser',
     image: {
-      src: nexaProperties,
-      small: nexaPropertiesSmall,
-      wide: nexaPropertiesWide,
-      full: nexaPropertiesFull,
-      alt: 'NEXA Properties real estate website concept: home page with property search, a listings grid, a property detail page and an about page.',
+      src: chefhome,
+      small: chefhome,
+      wide: chefhome,
+      full: chefhome,
+      alt: 'Chefhome grill restaurant website concept: a full-screen hero with the word GRILLED over a skewer plate, a story section, and chicken and specialty drinks price menus.',
     },
     summary:
-      'A real estate website concept: property search, listings, detail pages with virtual tours, and direct agent enquiries.',
+      'A grill restaurant website concept: a bold hero, the story behind the fire, and clear price menus with booking built in.',
     intro:
-      'NEXA Properties is a design concept rather than a client engagement. It explores how a property site can make finding, buying, selling and renting a home feel simple, with architectural photography doing the selling and a minimalist interface staying out of the way.',
+      'Chefhome is a design concept rather than a client engagement. It explores a one-page site for a grill restaurant where oversized type and close food photography lead, the menu and prices are one tap away, and a booking button repeats wherever a visitor might decide.',
     scope: [
-      'UI/UX design for desktop, tablet and mobile',
-      'Property search and filter flow',
-      'Listing, detail and enquiry pages',
+      'Responsive UI/UX design',
+      'Hero, story and menu page layouts',
+      'Price menu cards and booking calls to action',
     ],
     stack: ['Figma', 'UI/UX design', 'Responsive design'],
     outcomes: [],
     sections: [
       {
-        heading: 'Search first',
-        body: 'Location, property type, price and bedrooms sit in one search bar over the hero, with Buy, Rent and Sell as tabs, so the most common task is the first thing a visitor can do. Listings carry photographs, price, location and the essentials, and detail pages add galleries, specifications, video tours and an enquiry form.',
+        heading: 'Menu and prices up front',
+        body: 'The hero carries two actions, Menu and Prices, under a large grilled-plate photograph. Below it a short story section, two highlights (ideal for companies, daily fresh products) with Book now buttons, and menu cards for chicken dishes and specialty drinks list every item with its price, so a visitor never has to hunt for the basics.',
       },
       {
-        heading: 'Minimalist luxury',
-        body: 'Deep forest green, warm neutral backgrounds, refined type and generous space aim for trust, sophistication and comfort rather than the noise most listing sites default to.',
+        heading: 'Warm, smoky and confident',
+        body: 'Deep brown gradients, cream sections and heavy condensed headings frame rounded grill photography. A small customer quote and a "3k+ customers served, since 1995" badge sit on the hero as proof, in place of more copy.',
       },
     ],
   },
   {
-    slug: 'savore',
+    slug: 'horizon-grove',
     draft: false,
     concept: true,
-    title: 'Savoré',
+    title: 'Horizon Grove',
+    service: 'web',
+    year: '2026',
+    motif: 'browser',
+    image: {
+      src: horizonGrove,
+      small: horizonGrove,
+      wide: horizonGrove,
+      full: horizonGrove,
+      alt: 'Horizon Grove residential real estate website concept: a full-screen hero, property categories, market insight cards, popular listings and an FAQ.',
+    },
+    summary:
+      'A residential real estate website concept: a cinematic hero, property categories, market insights and an FAQ.',
+    intro:
+      'Horizon Grove is a design concept rather than a client engagement. It explores a property site for a modern residential development, where architectural photography does the selling and the interface stays light, with glass-style cards for availability and construction progress.',
+    scope: [
+      'Responsive UI/UX design',
+      'Home page with hero, categories, insights and listings',
+      'Property cards, blog cards and FAQ',
+    ],
+    stack: ['Figma', 'UI/UX design', 'Responsive design'],
+    outcomes: [],
+    sections: [
+      {
+        heading: 'From first look to apartments',
+        body: 'A full-screen hero leads with "Welcome to Horizon Grove" and a View Apartments button, with small cards for limited availability and construction progress. Further down, categories such as luxury villas, a market performance block, insight articles, a Popular in your Area carousel and an FAQ walk the visitor from browsing to enquiring.',
+      },
+      {
+        heading: 'Quiet, architectural',
+        body: 'White space, a restrained black and white palette and large rounded photographs let the buildings carry the page. Glass panels over the hero add depth without competing with the image.',
+      },
+    ],
+  },
+  {
+    slug: 'shop-co',
+    draft: false,
+    concept: true,
+    title: 'SHOP.CO',
+    service: 'web',
+    year: '2026',
+    motif: 'cart',
+    image: {
+      src: shopCo,
+      small: shopCo,
+      wide: shopCo,
+      full: shopCo,
+      alt: 'SHOP.CO fashion e-commerce website concept: a bold hero, a brand strip, new arrivals and top selling product grids, dress style categories and customer reviews.',
+    },
+    summary:
+      'A fashion e-commerce website concept: product grids, dress style categories, reviews and a newsletter sign-up.',
+    intro:
+      'SHOP.CO is a design concept rather than a client engagement. It explores a clothing store front that gets to products fast: a loud headline, a strip of brands, then clean product cards with ratings, prices and discounts.',
+    scope: [
+      'Responsive UI/UX design for an online store',
+      'Home page, product cards and category browsing',
+      'Reviews, promo bar and newsletter sign-up',
+    ],
+    stack: ['Figma', 'UI/UX design', 'Responsive design'],
+    outcomes: [],
+    sections: [
+      {
+        heading: 'Shop in a few scrolls',
+        body: 'A promo bar, search and cart sit in the header. The hero says "Find clothes that matches your style" with a Shop Now button, followed by New Arrivals and Top Selling grids that show ratings, price and any discount, a Browse by Dress Style block (casual, formal, party, gym), customer reviews and a newsletter sign-up.',
+      },
+      {
+        heading: 'Bold type, plain surfaces',
+        body: 'Heavy black headings, light grey product tiles and a black brand strip keep attention on the clothes. Orange and green garments supply the only colour.',
+      },
+    ],
+  },
+  {
+    slug: '57dentcare',
+    draft: false,
+    concept: true,
+    title: '57Dentcare',
+    service: 'web',
+    year: '2026',
+    motif: 'browser',
+    image: {
+      src: dentcare,
+      small: dentcare,
+      wide: dentcare,
+      full: dentcare,
+      alt: '57Dentcare dental clinic website concept: a light blue hero with a patient card, benefit cards, dental treatment cards, a mission section and a free consultation form.',
+    },
+    summary:
+      'A dental clinic website concept: patient-centred copy, treatment cards and a free consultation form.',
+    intro:
+      '57Dentcare is a design concept rather than a client engagement. It explores a calm, friendly clinic site that explains what the practice offers and makes booking an appointment the obvious next step.',
+    scope: [
+      'Responsive UI/UX design',
+      'Hero, benefits and treatments layouts',
+      'Free consultation form and booking calls to action',
+    ],
+    stack: ['Figma', 'UI/UX design', 'Responsive design'],
+    outcomes: [],
+    sections: [
+      {
+        heading: 'Reassurance, then a booking',
+        body: 'The hero offers Book Appointment and Get Started Today beside a patient card with a rating. Four benefit cards (free consultation, expert dentist, high user rating, best equipment) lead into a patient-centred care and mission section, treatment cards for dental implants, teeth fillings, crowns and bridges and periodontal care, and a Get a Free Consultation form.',
+      },
+      {
+        heading: 'Clean and clinical, not cold',
+        body: 'Pale blue panels, white cards, teal icons and friendly photographs of the team keep the page hygienic and approachable. Rounded shapes and generous spacing keep it stress-free to read.',
+      },
+    ],
+  },
+  {
+    slug: 'cravings',
+    draft: false,
+    concept: true,
+    title: 'Cravings',
     service: 'app',
     year: '2026',
     motif: 'phone',
     image: {
-      src: savore,
-      small: savoreSmall,
-      wide: savoreWide,
-      full: savoreFull,
-      alt: 'Savoré restaurant and food delivery app concept: dish discovery, restaurant explorer, meal customisation, cart and live order tracking screens.',
+      src: cravings,
+      small: cravings,
+      wide: cravings,
+      full: cravings,
+      alt: 'Cravings pizza delivery app concept: a Cravings Delivered welcome screen, a searchable menu with category filters, and a dish detail screen with a size picker and Add to Cart.',
     },
     summary:
-      'A restaurant and food delivery app concept: discovery, meal customisation, checkout and live order tracking.',
+      'A pizza delivery mobile app concept: onboarding, a searchable menu and a dish page with size selection and add to cart.',
     intro:
-      'Savoré is a design concept rather than a client engagement. It sketches an iOS and Android food delivery app where large food photography leads, customising a dish takes a tap or two, and the order can be followed to the door.',
+      'Cravings is a design concept rather than a client engagement. It sketches a dark, photo-led mobile app for ordering pizza, where the food does the talking and getting from a craving to a full cart takes a few taps.',
     scope: [
-      'Mobile UI/UX design for iOS and Android',
-      'Discovery, menu and customisation flows',
-      'Cart, checkout and live tracking screens',
+      'Mobile UI/UX design',
+      'Onboarding, menu and dish detail screens',
+      'Search, category filters and add-to-cart flow',
     ],
     stack: ['Figma', 'UI/UX design', 'Mobile design'],
     outcomes: [],
     sections: [
       {
-        heading: 'From craving to doorstep',
-        body: 'Browse dishes and cuisines, find restaurants by rating and delivery speed, choose portion sizes and extra ingredients, apply a promo code at checkout, then watch the delivery with an estimated arrival. A profile holds addresses, past orders, payment methods and favourites.',
+        heading: 'From craving to cart',
+        body: 'A welcome screen ("Cravings Delivered, straight from the oven to your door") offers Skip or Create My Plan. The home screen adds a personal greeting, search and filters, category chips (all items, beverage, dessert) and a two-column grid of dishes with price and rating. The dish page shows a large photograph, reviews, a quantity stepper, size options S to XL and an Add to Cart bar with the price.',
       },
       {
-        heading: 'Warm and appetising',
-        body: 'Cream backgrounds, rich chocolate tones and a vibrant red accent frame big photographs, with rounded components and clearly placed actions so the interface never competes with the food.',
-      },
-    ],
-  },
-  {
-    slug: 'homeease',
-    draft: false,
-    concept: true,
-    title: 'HomeEase',
-    service: 'web',
-    year: '2026',
-    motif: 'cart',
-    image: {
-      src: homeease,
-      small: homeeaseSmall,
-      wide: homeeaseWide,
-      full: homeeaseFull,
-      alt: 'HomeEase home services booking website concept: service categories, service details, the booking flow and customer reviews.',
-    },
-    summary:
-      'A home services booking website concept: cleaning, plumbing, electrical, AC, pest control and painting, booked online.',
-    intro:
-      'HomeEase is a design concept rather than a client engagement. It explores a responsive booking site that connects homeowners with verified professionals, with transparent pricing and a short path from choosing a service to a confirmed appointment.',
-    scope: [
-      'Responsive UI/UX design',
-      'Service discovery and booking flow',
-      'Provider profiles, reviews and booking management',
-    ],
-    stack: ['Figma', 'UI/UX design', 'Responsive design'],
-    outcomes: [],
-    sections: [
-      {
-        heading: 'Booked in a few steps',
-        body: 'Pick a service, then a date, time and location. Each service shows what is included and what it costs before anything is booked, with ratings and reviews for the professionals who do the work, and appointments stay manageable afterwards.',
-      },
-      {
-        heading: 'Clean and trustworthy',
-        body: 'A white and blue palette with turquoise accents, modern type and plainly placed calls to action keep it professional and welcoming across desktop, tablet and mobile.',
+        heading: 'Dark and appetising',
+        body: 'Near-black backgrounds make the cheesy, golden pizza photography glow. White pill buttons and a bottom tab bar keep actions clear and easy to reach with a thumb.',
       },
     ],
   },
