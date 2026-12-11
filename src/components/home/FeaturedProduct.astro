@@ -1,94 +1,269 @@
 ---
-import Eyebrow from '../ui/Eyebrow.astro';
 import Button from '../ui/Button.astro';
 import TextLink from '../ui/TextLink.astro';
 import ProductShot from '../ui/ProductShot.astro';
 import ImageViewer from '../ui/ImageViewer.astro';
-import { PRODUCTS } from '../../data/products';
+import { PRODUCTS, productHref } from '../../data/products';
 import { viewerAttrs } from '../../lib/viewer-attrs';
 
 /**
  * Our own products, right after the services: proof that the team behind
  * client work also builds and runs software of its own.
  *
- * One block per entry in PRODUCTS, on a light surface so it reads as part of
- * the studio's story rather than a second pitch competing with the services.
- * The CTA is "Explore <name>" only, and no prices or metrics appear: see the
- * header of data/products.ts for what is deliberately left out.
+ * Built for one to three products. Each entry in PRODUCTS becomes one full-width
+ * dark card: text on one side, the live screenshots in a browser frame on the
+ * other. With several, the cards stack, the picture side alternates and each
+ * gets a "01 / 03" counter. Add a product in data/products.ts and it appears;
+ * nothing here needs to change.
+ *
+ * "Product details" goes through productHref(), so when products get their own
+ * pages it is a one-line change in data/products.ts. No prices or metrics
+ * appear: see the header of that file for what is deliberately left out.
  */
 const host = (url: string) => new URL(url).host;
-// One viewer target per slide; the zoom opens whichever slide is showing.
 const zooms = await Promise.all(
   PRODUCTS.map((p) => Promise.all(p.gallery.slides.map((s) => viewerAttrs(s.image, s.alt)))),
 );
 const statusLabel = { live: 'Live', beta: 'Beta', waitlist: 'Waitlist' } as const;
+const SHOWN_CHANNELS = 5;
+const pad = (n: number) => String(n).padStart(2, '0');
+const many = PRODUCTS.length > 1;
 ---
 
 {
   PRODUCTS.length > 0 && (
-    <section id="product" class="section-y relative border-t border-line bg-white" aria-labelledby="product-title">
+    <section id="product" class="section-y relative" aria-labelledby="product-title">
       <div class="container-z">
-        <div class="max-w-3xl">
-          <Eyebrow>Our featured product</Eyebrow>
-          <h2 id="product-title" class="h1 mt-6 text-ink" data-split>
-            We build software for clients,
-            <br />
-            <em class="accent-serif">and we run our own.</em>
-          </h2>
+        <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <div>
+            <p class="bracket text-ink-soft" data-reveal>
+              {many ? 'Our products' : 'Our product'}
+            </p>
+            <h2 id="product-title" class="h1 mt-5 text-ink" data-split>
+              We build for clients,
+              <br />
+              <span class="text-ink-faint">and we run our own.</span>
+            </h2>
+          </div>
+          <div data-reveal>
+            <TextLink href="/products">All products</TextLink>
+          </div>
         </div>
 
-        {PRODUCTS.map((p, i) => (
-          <div class="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:items-center lg:gap-14">
-            <div class="lg:col-span-5" data-reveal>
-              <p class="mono flex flex-wrap items-center gap-x-3 gap-y-2 text-ink-faint">
-                <span>{p.category}</span>
-                <span class="inline-flex items-center gap-2 rounded-full border border-line-strong px-2.5 py-1 text-ink">
-                  <span class="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                  {statusLabel[p.status]}
-                </span>
-              </p>
+        <div class="mt-12 flex flex-col gap-5 lg:mt-16">
+          {PRODUCTS.map((p, i) => {
+            const extra = p.channels.length - SHOWN_CHANNELS;
+            return (
+              <article
+                id={many ? `product-${p.slug}` : undefined}
+                class:list={['fp-card', i % 2 === 1 && 'fp-card--flip']}
+                aria-label={p.name}
+                data-reveal
+              >
+                <div class="fp-card__text">
+                  <div class="flex items-center justify-between gap-4">
+                    <p class="fp-meta">
+                      <span class="fp-status">
+                        <span class="fp-status__dot" aria-hidden="true" />
+                        {statusLabel[p.status]}
+                      </span>
+                      <span>{p.category}</span>
+                    </p>
+                    {many && (
+                      <p class="fp-count" aria-hidden="true">
+                        {pad(i + 1)} <span>/ {pad(PRODUCTS.length)}</span>
+                      </p>
+                    )}
+                  </div>
 
-              <h3 class="mt-5 text-[clamp(2.5rem,4.6vw,3.75rem)] font-medium leading-none tracking-[-0.03em] text-ink">
-                {p.name}
-              </h3>
-              <p class="mt-5 text-[1.1875rem] text-ink-soft">{p.tagline}</p>
-              <p class="mt-4 text-ink-muted">
-                <span class="text-ink">What it removes:</span> {p.problemSummary}
-              </p>
+                  <h3 class="fp-name">{p.name}</h3>
+                  <p class="fp-tagline">{p.tagline}</p>
 
-              <ul class="mt-6 flex flex-wrap gap-2" aria-label="Channels">
-                {p.channels.map((c) => (
-                  <li class="rounded-full border border-line bg-paper px-3 py-1.5 text-[0.8125rem] text-ink">{c}</li>
-                ))}
-              </ul>
+                  <p class="fp-removes">
+                    <span>What it removes</span>
+                    {p.problemSummary}
+                  </p>
 
-              <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Button href={p.url} size="lg" arrow="split" external>
-                  Explore {p.name}
-                </Button>
-                <TextLink href={`/products#${p.slug}`}>Product details</TextLink>
-              </div>
-              {p.caseStudy && (
-                <TextLink href={p.caseStudy} class="mt-4">
-                  How we built {p.name}
-                </TextLink>
-              )}
-            </div>
+                  <ul class="fp-chips" aria-label="Channels">
+                    {p.channels.slice(0, SHOWN_CHANNELS).map((c) => (
+                      <li>{c}</li>
+                    ))}
+                    {extra > 0 && <li class="fp-chips__more">+{extra} more</li>}
+                  </ul>
 
-            <div class="lg:col-span-7" data-reveal data-reveal-delay="0.08">
-              <ProductShot
-                gallery={p.gallery}
-                name={p.name}
-                domain={host(p.url)}
-                sizes="(min-width: 1024px) 55vw, 92vw"
-                zooms={zooms[i]}
-              />
-            </div>
-          </div>
-        ))}
+                  <div class="fp-actions">
+                    <Button href={p.url} size="lg" arrow="split" external>
+                      Explore {p.name}
+                    </Button>
+                    <TextLink href={productHref(p)} tone="on-dark">
+                      Product details
+                    </TextLink>
+                  </div>
+                </div>
+
+                <div class="fp-card__shot">
+                  <ProductShot
+                    gallery={p.gallery}
+                    name={p.name}
+                    domain={host(p.url)}
+                    tone="dark"
+                    sizes="(min-width: 1024px) 55vw, 92vw"
+                    zooms={zooms[i]}
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       <ImageViewer />
     </section>
   )
 }
+
+<style>
+  .fp-card {
+    display: grid;
+    gap: 32px;
+    padding: 24px;
+    border-radius: 32px;
+    background: var(--color-ink);
+    color: #ffffff;
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .fp-card {
+      padding: 36px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .fp-card {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: 56px;
+      padding: 48px;
+    }
+    .fp-card--flip {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .fp-card--flip .fp-card__text {
+      order: 2;
+    }
+  }
+  .fp-card__shot {
+    min-width: 0;
+  }
+
+  .fp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .fp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    color: #ffffff;
+  }
+  .fp-status__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-brand);
+  }
+  .fp-count {
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-brand);
+  }
+  .fp-count span {
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  .fp-name {
+    margin-top: 28px;
+    font-size: clamp(2.75rem, 5vw, 4.25rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .fp-tagline {
+    margin-top: 20px;
+    max-width: 34ch;
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.92);
+  }
+  .fp-removes {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.68);
+  }
+  .fp-removes span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+
+  .fp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 0;
+    list-style: none;
+  }
+  .fp-chips li {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: #ffffff;
+  }
+  .fp-chips__more {
+    border-color: transparent !important;
+    color: rgb(255 255 255 / 0.6) !important;
+    padding-inline: 4px !important;
+  }
+
+  /* The lime button normally fills black on hover, which vanishes into this
+     black card (and its black focus ring does too). Here it fills white
+     instead and keeps a lime ring, so the edge stays visible in every state. */
+  .fp-actions :global(.btn--primary) {
+    --b-ring: var(--color-brand);
+    --f-bg: #ffffff;
+    --f-fg: var(--color-ink);
+    --f-chip-bg: var(--color-ink);
+    --f-chip-fg: var(--color-brand);
+  }
+  .fp-actions :global(.btn--primary:focus-visible) {
+    outline-color: var(--color-brand);
+  }
+
+  .fp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 32px;
+  }
+</style>

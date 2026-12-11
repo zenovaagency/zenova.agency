@@ -56,6 +56,13 @@ export interface Product {
   gallery: Gallery;
 }
 
+/**
+ * Where a product's "details" link goes. Today every product is a section of
+ * /products. When products get their own pages (/products/<slug>), change this
+ * one line and the home band follows.
+ */
+export const productHref = (p: Product): string => `/products#${p.slug}`;
+
 export const PRODUCTS: Product[] = [
   {
     slug: 'truplexy',

@@ -80,7 +80,6 @@ export const HERO = {
   /** Vertical tag on the hero's left edge. */
   sideTag: 'Web · Apps · AI · Marketing',
   /** Label over the strip of work cards under the hero. */
-  stripLabel: 'Design concepts',
 };
 
 export const MARQUEE = [

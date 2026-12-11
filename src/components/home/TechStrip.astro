@@ -1,0 +1,119 @@
+---
+/**
+ * A slow logo carousel under the hero: the tools and platforms we build with.
+ *
+ * It is NOT a "trusted by" strip, on purpose. Zenova has no named clients yet
+ * (see data/projects.ts: the invented ones were purged), so a row of client
+ * logos would be a claim the site cannot back. Every logo here is a tool that
+ * already appears in a service's stack in data/site.ts. When real clients can
+ * be named, add a second list and swap the label.
+ *
+ * The track holds the set twice and slides by exactly half its width, so the
+ * loop has no seam. The second set is aria-hidden. Hover or focus pauses it;
+ * under reduced motion it stops and becomes a plain scrollable row. Logos sit
+ * in greyscale and take their colour on hover.
+ */
+const TOOLS = [
+  { name: 'Next.js', file: 'nextjs' },
+  { name: 'TypeScript', file: 'typescript' },
+  { name: 'Vercel', file: 'vercel' },
+  { name: 'Supabase', file: 'supabase' },
+  { name: 'OpenAI', file: 'openai' },
+  { name: 'Flutter', file: 'flutter' },
+  { name: 'Firebase', file: 'firebase' },
+  { name: 'Zapier', file: 'zapier' },
+  { name: 'HubSpot', file: 'hubspot' },
+];
+const sets = [TOOLS, TOOLS, TOOLS, TOOLS];
+---
+
+<section class="tech-strip relative pb-14 pt-4 sm:pb-20" aria-label="Tools we build with">
+  <div class="container-z mb-7 flex justify-center">
+    <p class="bracket text-ink-soft">Tools we build with</p>
+  </div>
+
+  <div class="tech-strip__viewport">
+    <ul class="tech-strip__track">
+      {
+        sets.map((set, s) =>
+          set.map((t) => (
+            <li class="tech-logo" aria-hidden={s > 0 || undefined}>
+              <img src={`/logos/${t.file}.svg`} alt="" width="28" height="28" loading="lazy" decoding="async" />
+              <span>{t.name}</span>
+            </li>
+          )),
+        )
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tech-strip__viewport {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .tech-strip__track {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: tech-slide 48s linear infinite;
+  }
+  .tech-strip__viewport:hover .tech-strip__track,
+  .tech-strip__viewport:focus-within .tech-strip__track {
+    animation-play-state: paused;
+  }
+
+  .tech-logo {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding-inline: clamp(28px, 4vw, 56px);
+    color: var(--color-ink-soft);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .tech-logo img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.75;
+    transition:
+      filter 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .tech-logo:hover img {
+      filter: none;
+      opacity: 1;
+    }
+  }
+
+  /* Four identical sets: slide exactly one quarter so the loop has no seam. */
+  @keyframes tech-slide {
+    to {
+      transform: translateX(-25%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tech-strip__viewport {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .tech-strip__track {
+      animation: none;
+    }
+    .tech-strip__track .tech-logo:nth-child(n + 10) {
+      display: none;
+    }
+  }
+</style>
