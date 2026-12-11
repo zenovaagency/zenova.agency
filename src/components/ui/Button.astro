@@ -30,6 +30,8 @@ interface Props {
   arrow?: 'inline' | 'split' | 'none';
   /** Off-site link: opens in a new tab and says so to screen readers. */
   external?: boolean;
+  /** Icon in the chip. Defaults to an arrow. */
+  icon?: 'arrow' | 'calendar';
   loading?: boolean;
   disabled?: boolean;
   class?: string;
@@ -43,6 +45,7 @@ const {
   size = 'md',
   arrow,
   external = false,
+  icon = 'arrow',
   loading = false,
   disabled = false,
   class: className = '',
@@ -75,10 +78,10 @@ const Tag = isLink ? 'a' : 'button';
 
 <Tag class:list={classes} {...attrs} {...shared} {...rest}>
   <span class="btn__layer btn__layer--base">
-    <ButtonInner chip={chip} external={external}><slot /></ButtonInner>
+    <ButtonInner chip={chip} external={external} icon={icon}><slot /></ButtonInner>
   </span>
   <span class="btn__layer btn__layer--fill" aria-hidden="true">
-    <ButtonInner chip={chip} external={external} fill><slot /></ButtonInner>
+    <ButtonInner chip={chip} external={external} icon={icon} fill><slot /></ButtonInner>
   </span>
   <span class="btn__spinner" aria-hidden="true"></span>
 </Tag>

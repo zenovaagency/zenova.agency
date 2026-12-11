@@ -1,6 +1,6 @@
 ---
 /**
- * What goes inside one layer of a <Button>: the label, then the arrow chip.
+ * What goes inside one layer of a <Button>: the label, then the icon chip.
  *
  * Button renders this twice — once as the visible base layer and once as the
  * "fill" layer that a clip-path uncovers on hover — so the text is re-set
@@ -8,16 +8,22 @@
  * Only the base copy carries the "(opens in a new tab)" note; the fill copy
  * is aria-hidden by its parent.
  */
+import ButtonCalendarIcon from '../../islands/ButtonCalendarIcon';
+
 interface Props {
   chip?: boolean;
   external?: boolean;
   /** The hover copy: no screen-reader note. */
   fill?: boolean;
+  /** What sits in the chip. Arrows follow `external`; the Animate UI calendar. */
+  icon?: 'arrow' | 'calendar';
 }
-const { chip = false, external = false, fill = false } = Astro.props;
+const { chip = false, external = false, fill = false, icon = 'arrow' } = Astro.props;
 
 const straight = 'M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5';
 const diagonal = 'M7 17 17 7m0 0H9m8 0v8';
+const d = external ? diagonal : straight;
+const diag = icon === 'arrow' && external;
 ---
 
 <span class="btn__label">
@@ -25,10 +31,20 @@ const diagonal = 'M7 17 17 7m0 0H9m8 0v8';
   {external && !fill && <span class="sr-only"> (opens in a new tab)</span>}
 </span>
 {
-  chip && (
-    <span class:list={['btn__chip', external && 'btn__chip--external']} aria-hidden="true">
+  chip && icon === 'calendar' && (
+    <span class="btn__chip btn__chip--calendar" aria-hidden="true">
+      {/* Animate UI Hugeicons CalendarCheck (animate-ui.com/docs/icons/hugeicons),
+          played by the button's hover/focus. Rendered in both layers; only the
+          fill copy is on screen while the button is open. */}
+      <ButtonCalendarIcon client:idle />
+    </span>
+  )
+}
+{
+  chip && icon !== 'calendar' && (
+    <span class:list={['btn__chip', diag && 'btn__chip--external']} aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-        <path d={external ? diagonal : straight} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d={d} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </span>
   )

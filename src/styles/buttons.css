@@ -195,6 +195,22 @@
   .btn__layer--fill .btn__chip--external > svg {
     transform: translate(-8px, 8px);
   }
+  /* --- Calendar icon ------------------------------------------------ *
+   * The icon is Animate UI's own component (a React island, see
+   * islands/ButtonCalendarIcon.tsx) and brings its own motion. The only
+   * thing the button adds is the colour swap, which comes for free from the
+   * chip: the icon is currentColor, and the fill layer's chip has the
+   * hover colours. It sits inside <astro-island>, so the arrow rules above
+   * (`.btn__chip > svg`) deliberately do not move it.
+   * ---------------------------------------------------------------- */
+  .btn__chip--calendar svg {
+    width: 16px;
+    height: 16px;
+  }
+  .btn--xs .btn__chip--calendar svg {
+    width: 14px;
+    height: 14px;
+  }
 
   /* --- Primary ---------------------------------------------------- */
   /* (the defaults above) */

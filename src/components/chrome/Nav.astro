@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Button from '../ui/Button.astro';
-import { NAV, HERO, SITE } from '../../data/site';
+import { NAV, SITE } from '../../data/site';
 import { isActive, isSection } from '../../lib/nav';
 
 const here = Astro.url.pathname;
@@ -31,7 +31,7 @@ const more = [
         <Logo badge size={36} />
       </a>
 
-      <Button href={HERO.primaryHref} size="xs" class="island__cta">{HERO.primaryCta}</Button>
+      <Button href={SITE.calendlyUrl} size="xs" external icon="calendar" class="island__cta">Book a call</Button>
 
       <button
         id="nav-toggle"
