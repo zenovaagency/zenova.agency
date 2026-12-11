@@ -8,14 +8,17 @@ import FeaturedWorks from '../components/home/FeaturedWorks.astro';
 import Services from '../components/home/Services.astro';
 import FeaturedProduct from '../components/home/FeaturedProduct.astro';
 import ClientFeedback from '../components/home/ClientFeedback.astro';
+import Faq from '../components/home/Faq.astro';
 import Contact from '../components/home/Contact.astro';
 import JsonLd from '../components/chrome/JsonLd.astro';
-import { webSite } from '../lib/schema';
+import { AGENCY_FAQS } from '../data/site';
+import { faqPage, webSite } from '../lib/schema';
 
 /*
  * Reading order: the work, what we do for you (services), then the product we
  * build and run ourselves (Truplexy, right after the services it grew out of),
- * then what clients say, then the contact section to close.
+ * then what clients say, the questions buyers ask before signing, then the
+ * contact section to close.
  * The hero stays about client work: Zenova is a studio first.
  *
  * The keyword Marquee is not on the home page. The component is kept in
@@ -24,7 +27,7 @@ import { webSite } from '../lib/schema';
 ---
 
 <Base>
-  <JsonLd slot="head" data={webSite()} />
+  <JsonLd slot="head" data={[webSite(), faqPage('/', AGENCY_FAQS)]} />
   <meta slot="head" name="business-profile-verification" content="JL_9QPR_14hDNQLmajrZVWKmWdhiKbSseOp6-owuY10" />
 
   <Nav />
@@ -35,6 +38,7 @@ import { webSite } from '../lib/schema';
     <Services />
     <FeaturedProduct />
     <ClientFeedback />
+    <Faq />
     <Contact />
   </main>
   <Footer />

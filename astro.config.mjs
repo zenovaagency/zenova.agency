@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { loadEnv } from 'vite';
 import { rename, rm, access } from 'node:fs/promises';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -66,6 +67,72 @@ function singleSitemap() {
   };
 }
 
+/**
+ * Serves api/contact.ts under `astro dev`.
+ *
+ * In production that file is a Vercel Function beside the static site, so Astro
+ * itself never serves /api/contact and the dev server answers 404, which the
+ * contact forms report as "That did not go through". This runs the same handler
+ * in dev, so the forms can be tested end to end. Dev only: it is a Vite
+ * `configureServer` hook, which `astro build` never calls.
+ *
+ * Needs RESEND_API_KEY in a local .env (gitignored; see .env.example). Without
+ * it the handler answers 500, exactly as production does.
+ *
+ * @returns {import('vite').Plugin}
+ */
+function devContactApi() {
+  return {
+    name: 'dev-contact-api',
+    apply: 'serve',
+    configureServer(server) {
+      const env = loadEnv(server.config.mode, server.config.root, '');
+      for (const key of ['RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM']) {
+        if (env[key] && !process.env[key]) process.env[key] = env[key];
+      }
+      if (!process.env.RESEND_API_KEY) {
+        server.config.logger.warn(
+          '[contact] RESEND_API_KEY is not set in .env, so /api/contact will answer 500 and no mail is sent.',
+        );
+      }
+
+      server.middlewares.use('/api/contact', async (req, res) => {
+        try {
+          const chunks = [];
+          for await (const chunk of req) chunks.push(chunk);
+          const body = Buffer.concat(chunks);
+
+          const headers = new Headers();
+          for (const [name, value] of Object.entries(req.headers)) {
+            if (typeof value === 'string') headers.set(name, value);
+          }
+          const request = new Request(`http://${req.headers.host ?? 'localhost'}/api/contact`, {
+            method: req.method,
+            headers,
+            body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
+          });
+
+          // Loaded per request, so edits to api/contact.ts apply without a restart.
+          const mod = await server.ssrLoadModule('/api/contact.ts');
+          const handler = mod[req.method ?? 'GET'];
+          const response = handler
+            ? await handler(request)
+            : new Response('Method Not Allowed', { status: 405 });
+
+          res.statusCode = response.status;
+          response.headers.forEach((value, name) => res.setHeader(name, value));
+          res.end(Buffer.from(await response.arrayBuffer()));
+        } catch (err) {
+          server.config.logger.error(`[contact] ${err instanceof Error ? err.stack : err}`);
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'server' }));
+        }
+      });
+    },
+  };
+}
+
 const lastmods = blogLastmod();
 
 // https://astro.build/config
@@ -106,6 +173,6 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss(), devContactApi()]
   }
 });

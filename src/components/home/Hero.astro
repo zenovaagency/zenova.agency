@@ -1,10 +1,11 @@
 ---
 import Button from '../ui/Button.astro';
+import SocialIcon from '../ui/SocialIcon.astro';
 import { HERO, SITE } from '../../data/site';
 
-// Short tags for the corner pill; the full name stays on aria-label.
-const SHORT: Record<string, string> = { Instagram: 'IG', LinkedIn: 'LI', X: 'X', GitHub: 'GH' };
-const corner = SITE.socials.filter((x) => SHORT[x.label]);
+// The corner pill shows a short list of icons; the full name stays on aria-label.
+const CORNER = ['Instagram', 'LinkedIn', 'X', 'GitHub'];
+const corner = SITE.socials.filter((x) => CORNER.includes(x.label));
 const wordmark = SITE.name.toUpperCase().split('');
 
 /**
@@ -30,7 +31,6 @@ const wordmark = SITE.name.toUpperCase().split('');
        pill leaves room; below that the bracket label carries the same words. -->
   <div class="container-z pointer-events-none absolute inset-x-0 top-5 z-10 hidden items-start justify-between xl:flex">
     <p class="pointer-events-auto text-[0.8125rem] leading-snug text-ink-soft" data-reveal>
-      {HERO.status[0]}<br />
       <span class="inline-flex items-center gap-2">
         <span class="hero-dot" aria-hidden="true"></span>{HERO.status[1]}
       </span>
@@ -39,8 +39,8 @@ const wordmark = SITE.name.toUpperCase().split('');
       {
         corner.map((x) => (
           <li>
-            <a href={x.url} aria-label={x.label} target="_blank" rel="noopener">
-              {SHORT[x.label]}
+            <a href={x.url} aria-label={x.label} title={x.label} target="_blank" rel="me noopener noreferrer">
+              <SocialIcon name={x.label} size={16} />
             </a>
           </li>
         ))
@@ -63,8 +63,7 @@ const wordmark = SITE.name.toUpperCase().split('');
 
     <div class="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12 lg:items-end lg:gap-10">
       <div class="lg:col-span-7">
-        <p class="bracket text-ink-soft" data-reveal>{HERO.eyebrow}</p>
-        <h1 class="hero-title mt-5 text-ink" data-proximity>
+        <h1 class="hero-title text-ink" data-proximity>
           {HERO.headline}<br />
           <em class="accent-serif">{HERO.headlineAccent}</em>
         </h1>
@@ -108,8 +107,22 @@ const wordmark = SITE.name.toUpperCase().split('');
     padding: 0 0.14em;
     margin-left: -0.14em;
     border-radius: 0.14em;
-    background: var(--color-brand);
+    background-image: linear-gradient(var(--color-brand), var(--color-brand));
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 100% 100%;
     color: var(--color-ink);
+  }
+  /* On entrance the marker is not there yet: it wipes in left to right once
+     the words have landed, instead of sitting on the page before its text. */
+  .hero-title:global(.pt-enter) :global(em) {
+    background-size: 0% 100%;
+    animation: hl-wipe 850ms var(--ease-out-expo) 1150ms forwards;
+  }
+  @keyframes hl-wipe {
+    to {
+      background-size: 100% 100%;
+    }
   }
 
   /* --- The wordmark ------------------------------------------------------
@@ -180,14 +193,10 @@ const wordmark = SITE.name.toUpperCase().split('');
   .hero-social a {
     display: grid;
     place-items: center;
-    min-width: 34px;
+    width: 34px;
     height: 34px;
-    padding: 0 8px;
     border-radius: 999px;
     color: var(--color-ink);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
     transition:
       background-color 180ms var(--ease-out-expo),
       color 180ms var(--ease-out-expo);

@@ -21,12 +21,10 @@ const { items, class: className = '', ...rest } = Astro.props;
       <details class="faq group border-b border-line">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[1.0625rem] font-medium text-ink transition-colors hover:text-brand-text">
           {f.q}
-          <span
-            class="relative grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line-strong transition-colors group-open:border-brand"
-            aria-hidden="true"
-          >
-            <span class="absolute h-px w-3 bg-ink transition-colors group-open:bg-brand" />
-            <span class="tick absolute h-3 w-px bg-ink transition-[transform,background-color] duration-[250ms] ease-[var(--ease-out-expo)] group-open:bg-brand" />
+          <span class="faq__icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M6 1.25v9.5M1.25 6h9.5" />
+            </svg>
           </span>
         </summary>
         <div class="faq-body">
@@ -47,8 +45,41 @@ const { items, class: className = '', ...rest } = Astro.props;
     display: none;
   }
 
-  .faq[open] .tick {
-    transform: rotate(90deg);
+  /* Plus that turns into an X. One drawn glyph (two round-capped strokes in an
+     SVG) turned 45 degrees, so the two strokes can never drift apart. The fill,
+     border, colour and turn all share one duration and curve, so they land
+     together instead of in separate steps. */
+  .faq__icon {
+    --t: 420ms var(--ease-out-expo);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--color-ink);
+    transition:
+      background-color var(--t),
+      border-color var(--t),
+      color var(--t);
+  }
+  .faq__icon svg {
+    display: block;
+    transition: transform var(--t);
+    transform-origin: 50% 50%;
+  }
+  .faq summary:hover .faq__icon {
+    border-color: var(--color-ink);
+  }
+  .faq[open] .faq__icon {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-brand);
+  }
+  .faq[open] .faq__icon svg {
+    transform: rotate(45deg);
   }
 
   /* Progressive: browsers that support ::details-content animate open and
@@ -66,7 +97,9 @@ const { items, class: className = '', ...rest } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .faq::details-content {
+    .faq::details-content,
+    .faq__icon,
+    .faq__icon svg {
       transition: none;
     }
   }

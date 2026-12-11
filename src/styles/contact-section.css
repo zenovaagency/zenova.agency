@@ -486,8 +486,10 @@
 .cs-social {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: 999px;
   color: #ffffff;

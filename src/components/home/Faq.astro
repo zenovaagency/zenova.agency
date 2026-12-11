@@ -1,0 +1,37 @@
+---
+import Accordion from '../ui/Accordion.astro';
+import Button from '../ui/Button.astro';
+import { AGENCY_FAQS, SITE } from '../../data/site';
+
+/**
+ * [ FAQ ] — the questions a buyer asks before signing, under the client
+ * feedback. The answers are AGENCY_FAQS, the same list the service pages draw
+ * from, so nothing is typed twice; the page's FAQPage JSON-LD (index.astro)
+ * is built from the same array. The products page links here with /#faq.
+ *
+ * No prices: the pricing answer explains how quoting works, not what it costs.
+ */
+---
+
+<section id="faq" class="section-y relative scroll-mt-24" aria-labelledby="faq-title">
+  <div class="container-z">
+    <div class="flex flex-col items-center text-center">
+      <p class="bracket text-ink-soft" data-reveal>FAQ</p>
+      <h2 id="faq-title" class="h1 mt-5 text-ink" data-split>
+        Questions, <em class="accent-serif">answered.</em>
+      </h2>
+      <p class="mt-4 max-w-[34rem] text-ink-muted" data-reveal>
+        What people ask before we start. If yours isn’t here, ask us on a call.
+      </p>
+    </div>
+
+    <div class="mx-auto mt-12 max-w-[52rem] border-t border-line lg:mt-16" data-reveal>
+      <Accordion items={AGENCY_FAQS} />
+    </div>
+
+    <div class="mt-10 flex flex-col items-center gap-4 text-center" data-reveal>
+      <p class="text-ink-muted">Still have a question?</p>
+      <Button href={SITE.calendlyUrl} external icon="calendar" size="lg">Book a call</Button>
+    </div>
+  </div>
+</section>

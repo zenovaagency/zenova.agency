@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import Button from '../ui/Button.astro';
+import SocialIcon from '../ui/SocialIcon.astro';
+import { SOCIAL_ICONS } from '../ui/social-icons';
 import { NAV, SITE } from '../../data/site';
 import { isActive, isSection } from '../../lib/nav';
 
@@ -90,6 +92,20 @@ const more = [
             }
           </ul>
 
+          <ul class="island__social" aria-label="Zenova on social media">
+            {
+              SITE.socials
+                .filter((s) => SOCIAL_ICONS.has(s.label))
+                .map((s) => (
+                  <li>
+                    <a href={s.url} target="_blank" rel="me noopener noreferrer" aria-label={s.label} title={s.label}>
+                      <SocialIcon name={s.label} size={16} />
+                    </a>
+                  </li>
+                ))
+            }
+          </ul>
+
           <div class="island__foot">
             <span>Say hi</span>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -151,6 +167,22 @@ const more = [
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.08),
       0 30px 70px -20px rgb(10 10 10 / 0.7);
+  }
+  /* Hide-on-scroll: the island slides up out of view while the page scrolls
+     down or sits still, and slides back when the visitor scrolls up. It never
+     hides at the very top, while the menu is open, or while it holds the
+     pointer or keyboard focus (see the script). */
+  #nav {
+    transition:
+      transform 480ms var(--ease-out-expo),
+      opacity 320ms var(--ease-out-expo);
+  }
+  #nav.is-hidden {
+    transform: translateY(calc(-100% - 24px));
+    opacity: 0;
+  }
+  #nav.is-hidden .island {
+    pointer-events: none;
   }
   #nav.is-scrolled .island:not([data-open='true']) {
     box-shadow:
@@ -320,6 +352,36 @@ const more = [
     background: var(--color-brand);
   }
 
+  /* Outline brand icons: round 36px buttons that flood lime on hover. */
+  .island__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 18px 0 0;
+    list-style: none;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+  .island__social a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    color: #fff;
+    transition:
+      background-color 200ms var(--ease-out-expo),
+      border-color 200ms var(--ease-out-expo),
+      color 200ms var(--ease-out-expo);
+  }
+  .island__social a:hover,
+  .island__social a:focus-visible {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-ink);
+  }
+
   .island__foot {
     display: flex;
     justify-content: space-between;
@@ -354,6 +416,7 @@ const more = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    #nav,
     .island,
     .island__panel,
     .island__inner,
@@ -376,9 +439,41 @@ const more = [
 
   // Scroll state is read passively and written from rAF, so scrolling never
   // triggers a synchronous style recalculation.
+  //
+  // Hide on scroll down or when scrolling stops; show on scroll up. Always shown
+  // near the top of the page, while the menu is open, and while the island is
+  // hovered or holds focus, so it can never vanish under a pointer or a keyboard.
+  const TOP = 40; // px from the top where the island is always shown
+  const STEP = 4; // px of movement that counts as a direction
+  const IDLE_MS = 900; // stillness after which it tucks away
   let ticking = false;
+  let lastY = window.scrollY;
+  let idle: number | undefined;
+
+  const holding = () =>
+    island.matches(':hover') ||
+    island.contains(document.activeElement) ||
+    toggle.getAttribute('aria-expanded') === 'true';
+  const setHidden = (hidden: boolean) => nav.classList.toggle('is-hidden', hidden);
+
+  const armIdle = () => {
+    clearTimeout(idle);
+    idle = window.setTimeout(() => {
+      if (window.scrollY > TOP && !holding()) setHidden(true);
+    }, IDLE_MS);
+  };
+
   const sync = () => {
-    nav.classList.toggle('is-scrolled', window.scrollY > 40);
+    const y = window.scrollY;
+    nav.classList.toggle('is-scrolled', y > TOP);
+    const delta = y - lastY;
+    if (y <= TOP) {
+      setHidden(false);
+    } else if (Math.abs(delta) >= STEP) {
+      // Down hides, up shows. Held (hover, focus, open menu) never hides.
+      setHidden(delta > 0 && !holding());
+    }
+    if (Math.abs(delta) >= STEP || y <= TOP) lastY = y;
     ticking = false;
   };
   addEventListener(
@@ -388,9 +483,15 @@ const more = [
         ticking = true;
         requestAnimationFrame(sync);
       }
+      armIdle();
     },
     { passive: true },
   );
+  // Keyboard users tabbing into the island bring it back and keep it there.
+  island.addEventListener('focusin', () => setHidden(false));
+  island.addEventListener('pointerenter', () => setHidden(false));
+  island.addEventListener('pointerleave', armIdle);
+  island.addEventListener('focusout', armIdle);
   sync();
 
   const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
@@ -404,6 +505,8 @@ const more = [
     // accessibility tree, which a 0-height grid row alone does not.
     drawer.toggleAttribute('inert', !open);
     lockScroll(open);
+    if (open) setHidden(false);
+    else armIdle();
   };
 
   toggle.addEventListener('click', () => setOpen(!isOpen()));
