@@ -1,0 +1,168 @@
+---
+import Picture from '../ui/Picture.astro';
+import { HERO, SERVICES } from '../../data/site';
+import { published, projectKind } from '../../data/projects';
+
+/**
+ * A slow, looping strip of our own design concepts under the hero.
+ *
+ * Concepts only, and labelled as such: no client names, no years, no results.
+ * Truplexy is deliberately not here — the hero leads with the agency, and the
+ * product has its own band further down. When a real client project is
+ * published it can join this strip by adding its kind to the filter below.
+ *
+ * The track holds the set twice and slides by exactly half its width, so the
+ * loop has no seam. The second half is aria-hidden and unfocusable. Hover or
+ * focus pauses it; under reduced motion it stops and becomes a plain
+ * scrollable row.
+ */
+const titleOf = new Map(SERVICES.map((s) => [s.slug, s.title]));
+const cards = published().filter((p) => projectKind(p) === 'concept' && p.image);
+
+// Enough cards per half to overfill a wide screen before the loop wraps.
+const half = [...cards, ...cards];
+const sets = [half, half];
+---
+
+<section class="work-strip relative pb-16 pt-2 sm:pb-24" aria-label={HERO.stripLabel}>
+  <div class="container-z mb-6 flex items-center justify-between gap-4">
+    <p class="bracket text-ink-soft">{HERO.stripLabel}</p>
+    <a href="/work" class="mono text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+      All work
+    </a>
+  </div>
+
+  <div class="work-strip__viewport">
+    <ul class="work-strip__track">
+      {
+        sets.map((set, s) =>
+          set.map((p, i) => {
+            // Only the very first run of cards is real; the rest exist for the loop.
+            const copy = s === 1 || i >= cards.length;
+            return (
+            <li class="work-card" aria-hidden={copy || undefined}>
+              <a
+                href={`/work/${p.slug}`}
+                class="work-card__link"
+                tabindex={copy ? -1 : undefined}
+              >
+                <span class="work-card__media">
+                  <Picture
+                    src={p.image!.wide}
+                    alt={copy ? '' : p.image!.alt}
+                    widths={[360, 540, 720]}
+                    sizes="(min-width: 1024px) 380px, 70vw"
+                    loading="lazy"
+                  />
+                  <span class="work-card__chip">Concept · {titleOf.get(p.service)}</span>
+                </span>
+                <span class="work-card__title">{p.title}</span>
+              </a>
+            </li>
+            );
+          })
+        )
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work-strip__viewport {
+    overflow: hidden;
+    /* Soft edges: cards fade in and out instead of being sliced. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+
+  .work-strip__track {
+    --gap: 16px;
+    display: flex;
+    width: max-content;
+    gap: var(--gap);
+    padding-left: var(--gap);
+    list-style: none;
+    margin: 0;
+    animation: strip 70s linear infinite;
+  }
+  /* Half the track plus half a gap = exactly one set, so the wrap is invisible. */
+  @keyframes strip {
+    to {
+      transform: translateX(calc(-50% - var(--gap) / 2));
+    }
+  }
+  .work-strip__viewport:hover .work-strip__track,
+  .work-strip__viewport:focus-within .work-strip__track {
+    animation-play-state: paused;
+  }
+
+  .work-card {
+    flex: none;
+    width: clamp(240px, 26vw, 380px);
+  }
+  .work-card__link {
+    display: block;
+    border-radius: 12px;
+  }
+  .work-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-line);
+  }
+  .work-card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .work-card__link:hover .work-card__media :global(img) {
+      transform: scale(1.04);
+    }
+  }
+  .work-card__chip {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .work-card__title {
+    display: block;
+    margin-top: 12px;
+    padding-inline: 4px;
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .work-card__link:focus-visible {
+    outline: 2px solid var(--color-brand-text);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-strip__viewport {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .work-strip__track {
+      animation: none;
+    }
+    /* The repeated half is only there for the loop. */
+    .work-card[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>

@@ -49,14 +49,14 @@ const key = `${kind}-${variant}`;
 const id = `v${Math.random().toString(36).slice(2, 8)}`;
 
 const C = {
-  ink: '#0b3558',
-  brand: '#0060e6',
-  sky: '#6fb6ff',
-  skySoft: '#bfe0ff',
-  tint: '#eef4ff',
-  line: '#dbe5f3',
-  muted: '#b8c7db',
-  blush: '#ffaecb',
+  ink: '#0a0a0a',
+  brand: '#0a0a0a',
+  sky: '#ccff00',
+  skySoft: '#e8ff8a',
+  tint: '#f0f0f0',
+  line: '#e4e4e4',
+  muted: '#bdbdbd',
+  blush: '#cfcfcf',
 };
 ---
 
@@ -72,8 +72,8 @@ const C = {
 >
   <defs>
     <linearGradient id={`${id}-bg`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="480" y2="360">
-      <stop offset="0" stop-color="#f4f8ff" />
-      <stop offset="1" stop-color="#e3eeff" />
+      <stop offset="0" stop-color="#f0f0f0" />
+      <stop offset="1" stop-color="#f0f0f0" />
     </linearGradient>
     <radialGradient id={`${id}-glowA`} gradientUnits="userSpaceOnUse" cx="420" cy="30" r="300">
       <stop offset="0" stop-color={C.sky} stop-opacity="0.45" />
@@ -92,7 +92,7 @@ const C = {
       <stop offset="1" stop-color={C.brand} stop-opacity="0" />
     </linearGradient>
     <filter id={`${id}-shadow`} x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0b3558" flood-opacity="0.12" />
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0a0a0a" flood-opacity="0.12" />
     </filter>
   </defs>
 

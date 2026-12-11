@@ -4,82 +4,115 @@
  * Plain classes rather than Tailwind strings, so the Astro <Button> and the
  * React islands (ContactForm) draw from one recipe.
  *
- *   .btn--primary            filled brand blue. One per section.
- *   .btn--secondary          outlined; a tonal fill eases in on hover.
- *   .btn--on-dark            white fill, for dark-blue surfaces.
- *   .btn--on-dark-secondary  outline on dark.
- *   .btn--split              arrow in an inset round chip, for the most
- *                            prominent CTAs.
+ *   .btn--primary            lime, ink text. A black disc grows out of the
+ *                            arrow chip and floods the button.
+ *   .btn--secondary          outline. A black dome rises from the bottom edge.
+ *   .btn--on-dark            white, for dark surfaces. A lime disc grows out
+ *                            of the chip.
+ *   .btn--on-dark-secondary  white outline. A white dome rises.
+ *   .btn--chip               the button carries a round arrow chip at its end.
+ *   .btn--xs/sm/lg           sizes; the default is 48px tall.
  *   .text-link               descriptive underlined link with a small arrow.
  *
- * Motion model: calm, and the button stays where it is. Nothing drifts,
- * wipes, rises or flashes. Hover is a slow eased change of colour, border
- * and glow; the arrow travels through its chip. Pressing scales the button
- * down slightly about its own centre (--press), so its position never shifts.
+ * Anatomy. Every button holds two identical layers:
+ *   .btn__layer--base   what you see at rest
+ *   .btn__layer--fill   a copy in the hover colours, hidden by a clip-path
+ * Hover opens the clip-path (a circle from the chip, or an ellipse from the
+ * bottom edge), so the new colours arrive with their own text already set.
+ * Text never cross-fades through a muddy mid-tone, and only clip-path and
+ * transform animate, so nothing re-lays-out while it plays.
+ *
+ * Motion model: one long expo-out curve (700ms) for the reveal, a shorter one
+ * for press. The button never changes size or position; pressing scales it
+ * 3% about its own centre.
  *
  * Rules that are not up for negotiation:
- *   - Primary fill is --color-brand-text (5.5:1 with white) or darker, never
- *     --color-brand (4.45:1, fails AA at this size). See global.css.
- *   - Nothing changes layout size or position on hover, press or loading.
+ *   - Lime carries INK text (~16:1). White on lime fails, so primary never
+ *     takes white text. See global.css.
  *   - Hover styles sit behind (hover: hover), so a tap on a phone does not
- *     leave a button stuck in its hover state.
+ *     leave a button stuck in its hover state. Keyboard focus plays the
+ *     same reveal.
+ *   - Nothing changes layout size or position on hover, press or loading.
+ *
+ * React islands: render the same two layers by hand (see ContactForm).
  * ------------------------------------------------------------------ */
 
 @layer components {
   .btn {
     --btn-h: 48px;
     --btn-px: 22px;
-    --btn-fg: var(--color-ink);
-    --btn-chip-bg: rgb(0 96 230 / 0.1);
-    --btn-chip-fg: var(--color-brand-text);
+    --btn-gap: 14px;
     --btn-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --btn-dur: 450ms;
+    --btn-dur: 700ms;
     --press: 1;
+
+    /* Rest colours (base layer)... */
+    --b-bg: var(--color-brand);
+    --b-fg: var(--color-ink);
+    --b-chip-bg: var(--color-ink);
+    --b-chip-fg: var(--color-brand);
+    --b-ring: transparent;
+    /* ...and hover colours (fill layer). */
+    --f-bg: var(--color-ink);
+    --f-fg: var(--color-brand);
+    --f-chip-bg: var(--color-brand);
+    --f-chip-fg: var(--color-ink);
+
+    /* Where the reveal starts: the centre of the chip, or of the button when
+       there is no chip. */
+    --origin: 50% 50%;
+    --clip-closed: circle(0px at var(--origin));
+    --clip-open: circle(150% at var(--origin));
+
+    --chip: calc(var(--btn-h) - 12px);
 
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: var(--btn-h);
-    padding: 0 var(--btn-px);
-    border: 1px solid transparent;
+    align-items: stretch;
+    height: var(--btn-h);
     border-radius: 999px;
-    color: var(--btn-fg);
+    box-shadow: inset 0 0 0 1.5px var(--b-ring);
+    color: var(--b-fg);
     font-family: var(--font-display);
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     scale: var(--press);
-    transition:
-      background-color var(--btn-dur) var(--btn-ease),
-      border-color var(--btn-dur) var(--btn-ease),
-      box-shadow var(--btn-dur) var(--btn-ease),
-      color var(--btn-dur) var(--btn-ease),
-      scale 220ms var(--btn-ease);
+    transition: scale 350ms var(--btn-ease);
   }
 
+  .btn--chip {
+    --origin: calc(100% - var(--btn-h) / 2) 50%;
+  }
+
+  .btn--xs {
+    --btn-h: 36px;
+    --btn-px: 14px;
+    --btn-gap: 10px;
+    font-size: 0.875rem;
+  }
   .btn--sm {
     --btn-h: 40px;
     --btn-px: 16px;
+    --btn-gap: 12px;
   }
-
   .btn--lg {
     --btn-h: 56px;
     --btn-px: 28px;
     font-size: 1rem;
   }
 
-  /* Touch targets: the compact size still clears 44px under a finger. */
+  /* Touch targets: the compact sizes still clear 44px under a finger. */
   @media (pointer: coarse) {
+    .btn--xs,
     .btn--sm {
       --btn-h: 44px;
     }
@@ -89,212 +122,153 @@
     width: 100%;
   }
 
-  .btn__label {
-    display: inline-flex;
+  /* --- Layers ----------------------------------------------------- */
+  .btn__layer {
+    display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--btn-gap);
+    width: 100%;
+    height: 100%;
+    padding: 0 var(--btn-px);
+  }
+  .btn--chip .btn__layer {
+    padding-right: 6px;
+  }
+  .btn--xs.btn--chip .btn__layer {
+    padding-right: 6px;
   }
 
-  /* --- Arrow ------------------------------------------------------ *
-   * Two copies of the icon in a clipped box. On hover the first leaves to
-   * the right while the second arrives from the left, so the arrow travels
-   * rather than jumps. External links do the same on the diagonal.
-   * ---------------------------------------------------------------- */
-  .btn__arrow {
-    position: relative;
-    display: inline-block;
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    overflow: hidden;
+  .btn__layer--base {
+    background: var(--b-bg);
+    color: var(--b-fg);
   }
-
-  .btn__arrow > svg {
+  .btn__layer--fill {
     position: absolute;
     inset: 0;
-    margin: auto;
-    transition: transform 560ms var(--btn-ease);
+    background: var(--f-bg);
+    color: var(--f-fg);
+    clip-path: var(--clip-closed);
+    will-change: clip-path;
+    pointer-events: none;
+    transition: clip-path var(--btn-dur) var(--btn-ease);
   }
 
-  .btn__arrow > svg + svg {
-    transform: translateX(-24px);
-  }
-
-  .btn__arrow--external > svg + svg {
-    transform: translate(-24px, 24px);
-  }
-
-  /* Inline arrows sit in a small round chip at the end of the label. The
-     right padding shrinks so the chip is as far from the edge as from the
-     top and bottom. */
-  .btn:has(> .btn__label > .btn__arrow) {
-    padding-right: calc((var(--btn-h) - 30px) / 2);
-  }
-
-  .btn__label > .btn__arrow {
-    width: 28px;
-    height: 28px;
-    margin-left: 2px;
-    border-radius: 999px;
-    background: var(--btn-chip-bg);
-    color: var(--btn-chip-fg);
-    transition:
-      background-color var(--btn-dur) var(--btn-ease),
-      color var(--btn-dur) var(--btn-ease);
-  }
-
-  /* Legacy single icon (still used by a few islands): a plain nudge. */
-  .btn__icon {
-    flex-shrink: 0;
-    transition: transform 400ms var(--btn-ease);
-  }
-
-  /* --- Split chip ------------------------------------------------- */
-  .btn--split {
-    padding-right: 6px;
-    gap: 0;
-  }
-
-  /* The label takes any spare width, so on a full-width button the arrow
-     chip stays pinned to the right edge instead of floating mid-button. */
-  .btn--split .btn__label {
+  .btn__label {
     flex: 1;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    padding-right: calc(var(--btn-px) - 6px);
   }
 
-  .btn__cell {
+  /* --- Chip ------------------------------------------------------- */
+  .btn__chip {
     display: grid;
     place-items: center;
-    flex-shrink: 0;
-    width: calc(var(--btn-h) - 14px);
-    height: calc(var(--btn-h) - 14px);
+    flex: none;
+    width: var(--chip);
+    height: var(--chip);
     border-radius: 999px;
-    background: var(--btn-chip-bg);
-    color: var(--btn-chip-fg);
-    transition:
-      background-color var(--btn-dur) var(--btn-ease),
-      color var(--btn-dur) var(--btn-ease);
+    overflow: hidden;
+  }
+  .btn__chip > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .btn--xs .btn__chip > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .btn__layer--base .btn__chip {
+    background: var(--b-chip-bg);
+    color: var(--b-chip-fg);
+  }
+  .btn__layer--fill .btn__chip {
+    background: var(--f-chip-bg);
+    color: var(--f-chip-fg);
+  }
+  /* In the fill copy the arrow arrives from behind and slightly turned, so
+     it lands as the disc does rather than sitting there already. */
+  .btn__layer--fill .btn__chip > svg {
+    transform: translateX(-10px) rotate(-45deg);
+    transition: transform var(--btn-dur) var(--btn-ease);
+  }
+  .btn__layer--fill .btn__chip--external > svg {
+    transform: translate(-8px, 8px);
   }
 
   /* --- Primary ---------------------------------------------------- */
-  .btn--primary {
-    --btn-fg: #ffffff;
-    --btn-chip-bg: rgb(255 255 255 / 0.16);
-    --btn-chip-fg: #ffffff;
-    background-color: var(--color-brand-text);
-    border-color: #0057d4;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      0 1px 2px rgb(11 53 88 / 0.12),
-      0 8px 20px -12px rgb(0 96 230 / 0.5);
-  }
+  /* (the defaults above) */
 
-  /* --- Secondary -------------------------------------------------- */
+  /* --- Secondary: outline, dome rises ------------------------------ */
   .btn--secondary {
-    --btn-fg: var(--color-ink);
-    background-color: rgb(255 255 255 / 0.78);
-    /* Navy at 52%: ~3:1 against paper, so the boundary reads as a control
-       on its own (WCAG 1.4.11). */
-    border-color: rgb(11 53 88 / 0.52);
-    box-shadow: 0 1px 2px rgb(11 53 88 / 0.05);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    --b-bg: transparent;
+    --b-fg: var(--color-ink);
+    --b-ring: var(--color-ink);
+    --b-chip-bg: var(--color-ink);
+    --b-chip-fg: #ffffff;
+    --f-bg: var(--color-ink);
+    --f-fg: #ffffff;
+    --f-chip-bg: var(--color-brand);
+    --f-chip-fg: var(--color-ink);
+    --clip-closed: ellipse(70% 0% at 50% 135%);
+    --clip-open: ellipse(140% 150% at 50% 110%);
+  }
+  .btn--secondary .btn__layer--fill {
+    transition-duration: 800ms;
   }
 
-  /* --- On dark ---------------------------------------------------- */
+  /* --- On dark: white, lime disc ------------------------------------ */
   .btn--on-dark {
-    --btn-fg: var(--color-brand-text);
-    background-color: #ffffff;
-    border-color: #ffffff;
-    box-shadow:
-      0 1px 2px rgb(0 20 60 / 0.2),
-      0 10px 24px -12px rgb(0 20 60 / 0.5);
+    --b-bg: #ffffff;
+    --b-fg: var(--color-ink);
+    --b-chip-bg: var(--color-ink);
+    --b-chip-fg: #ffffff;
+    --f-bg: var(--color-brand);
+    --f-fg: var(--color-ink);
+    --f-chip-bg: var(--color-ink);
+    --f-chip-fg: var(--color-brand);
   }
 
+  /* --- On dark, secondary: white outline, white dome ------------------ */
   .btn--on-dark-secondary {
-    --btn-fg: #ffffff;
-    --btn-chip-bg: rgb(255 255 255 / 0.14);
-    --btn-chip-fg: #ffffff;
-    background-color: rgb(255 255 255 / 0.04);
-    border-color: rgb(255 255 255 / 0.6);
+    --b-bg: transparent;
+    --b-fg: #ffffff;
+    --b-ring: #ffffff;
+    --b-chip-bg: #ffffff;
+    --b-chip-fg: var(--color-ink);
+    --f-bg: #ffffff;
+    --f-fg: var(--color-ink);
+    --f-chip-bg: var(--color-ink);
+    --f-chip-fg: var(--color-brand);
+    --clip-closed: ellipse(70% 0% at 50% 135%);
+    --clip-open: ellipse(140% 150% at 50% 110%);
+  }
+  .btn--on-dark-secondary .btn__layer--fill {
+    transition-duration: 800ms;
   }
 
-  /* --- Hover ------------------------------------------------------ */
-  @media (hover: hover) {
-    .btn:hover .btn__arrow > svg:first-child {
-      transform: translateX(24px);
-    }
-    .btn:hover .btn__arrow > svg + svg {
-      transform: translateX(0);
-    }
-    .btn:hover .btn__arrow--external > svg:first-child {
-      transform: translate(24px, -24px);
-    }
-    .btn:hover .btn__arrow--external > svg + svg {
-      transform: translate(0, 0);
-    }
-    .btn:hover .btn__icon {
-      transform: translateX(3px);
-    }
-
-    .btn--primary:hover {
-      --btn-chip-bg: rgb(255 255 255 / 0.24);
-      background-color: #0052c7;
-      border-color: #004cb8;
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.18),
-        0 1px 2px rgb(11 53 88 / 0.12),
-        0 14px 32px -12px rgb(0 96 230 / 0.6);
-    }
-
-    .btn--secondary:hover {
-      --btn-chip-bg: var(--color-brand-text);
-      --btn-chip-fg: #ffffff;
-      background-color: #eef4ff;
-      border-color: var(--color-brand-text);
-    }
-
-    .btn--on-dark:hover {
-      --btn-chip-bg: var(--color-brand-text);
-      --btn-chip-fg: #ffffff;
-      background-color: #eaf2ff;
-      border-color: #eaf2ff;
-      box-shadow:
-        0 1px 2px rgb(0 20 60 / 0.2),
-        0 16px 32px -14px rgb(0 20 60 / 0.6);
-    }
-
-    .btn--on-dark-secondary:hover {
-      --btn-chip-bg: #ffffff;
-      --btn-chip-fg: var(--color-brand-text);
-      background-color: rgb(255 255 255 / 0.12);
-      border-color: #ffffff;
-    }
-  }
-
-  /* --- Pressed ---------------------------------------------------- *
-   * A touch smaller and a shade deeper: the surface gives a little rather
-   * than just changing colour.
+  /* --- Hover / focus ---------------------------------------------- *
+   * Keyboard focus plays the same reveal as hover, always. Hover itself is
+   * limited to real pointers. Disabled and loading buttons never reveal.
    * ---------------------------------------------------------------- */
+  .btn:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-loading]) .btn__layer--fill {
+    clip-path: var(--clip-open);
+  }
+  .btn:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-loading]) .btn__chip > svg {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled):not([aria-disabled='true']):not([data-loading]) .btn__layer--fill {
+      clip-path: var(--clip-open);
+    }
+    .btn:hover:not(:disabled):not([aria-disabled='true']):not([data-loading]) .btn__chip > svg {
+      transform: none;
+    }
+  }
+
+  /* --- Pressed ---------------------------------------------------- */
   .btn:active {
     --press: 0.97;
-  }
-
-  .btn--primary:active {
-    background-color: #0848ad;
-  }
-
-  .btn--secondary:active {
-    background-color: #e2edff;
-  }
-
-  .btn--on-dark:active {
-    background-color: #dce9ff;
-  }
-
-  .btn--on-dark-secondary:active {
-    background-color: rgb(255 255 255 / 0.18);
   }
 
   /* --- Focus ------------------------------------------------------ *
@@ -302,14 +276,13 @@
    * :focus-visible rule rounds to 4px, which would reshape the button.
    * ---------------------------------------------------------------- */
   .btn:focus-visible {
-    outline: 2px solid var(--color-brand-text);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
     border-radius: 999px;
   }
-
   .btn--on-dark:focus-visible,
   .btn--on-dark-secondary:focus-visible {
-    outline-color: #ffffff;
+    outline-color: var(--color-brand);
   }
 
   /* --- Disabled --------------------------------------------------- */
@@ -317,29 +290,31 @@
   .btn[aria-disabled='true'] {
     --press: 1;
     cursor: not-allowed;
-    box-shadow: none;
     opacity: 0.5;
   }
-
   a.btn[aria-disabled='true'] {
     pointer-events: none;
   }
 
   /* --- Loading ---------------------------------------------------- *
-   * The label is made transparent, not removed, so the button keeps its
+   * The layers are made invisible, not removed, so the button keeps its
    * exact width. The spinner sits over the middle of it.
    * ---------------------------------------------------------------- */
   .btn[data-loading] {
-    color: transparent;
     cursor: progress;
     pointer-events: none;
   }
-
-  .btn[data-loading] .btn__cell,
-  .btn[data-loading] .btn__label > .btn__arrow {
+  .btn[data-loading] .btn__layer {
     opacity: 0;
   }
-
+  .btn[data-loading] .btn__layer--base {
+    /* keep the colour block so the loading button is still a button */
+    opacity: 1;
+    color: transparent;
+  }
+  .btn[data-loading] .btn__layer--base .btn__chip {
+    opacity: 0;
+  }
   .btn__spinner {
     display: none;
     position: absolute;
@@ -347,12 +322,11 @@
     margin: auto;
     width: 18px;
     height: 18px;
-    border: 2px solid var(--btn-fg);
+    border: 2px solid var(--b-fg);
     border-right-color: transparent;
     border-radius: 50%;
     animation: btn-spin 700ms linear infinite;
   }
-
   .btn[data-loading] .btn__spinner {
     display: block;
   }

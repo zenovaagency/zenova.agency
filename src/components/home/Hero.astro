@@ -1,102 +1,208 @@
 ---
 import Button from '../ui/Button.astro';
-import { HERO, SERVICES } from '../../data/site';
+import { HERO, SITE } from '../../data/site';
+
+// Short tags for the corner pill; the full name stays on aria-label.
+const SHORT: Record<string, string> = { Instagram: 'IG', LinkedIn: 'LI', X: 'X', GitHub: 'GH' };
+const corner = SITE.socials.filter((x) => SHORT[x.label]);
+const wordmark = SITE.name.toUpperCase().split('');
 
 /**
- * The hero: centered type over a liquid glass shader (lib/liquid-shader.ts).
+ * The hero: one huge wordmark, then the actual message.
  *
- * Three layers, back to front:
- *   1. a static CSS gradient — what no-JS, no-WebGL and the first frame see
- *   2. the shader canvas, faded in once its first frame has drawn
- *   3. the type, whose letters react to the cursor (lib/proximity-text.ts)
+ * A still, flat paper ground — no animated background. Back to front:
+ *   1. the ZENOVA wordmark: decorative (aria-hidden), its letters rise out of
+ *      a mask in pure CSS, so it needs no script and never stays hidden
+ *   2. the real <h1> and sub-copy, whose letters react to the cursor
+ *      (lib/proximity-text.ts); the italic phrase sits on a lime marker
  *
- * The cursor bends the shader like a lens and thickens the letters nearest to
- * it, so moving across the headline does both at once. Neither runs on touch
- * or under reduced motion, where the hero is still and complete.
+ * The wordmark is a brand statement, not the heading: the h1 is the sentence
+ * that says what Zenova does, so search engines and screen readers get that.
+ * The strip of work under the hero is its own component (WorkStrip).
  */
 ---
 
 <section
-  class="hero relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden pb-20 pt-32 text-center"
+  class="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-10 pt-24 sm:pt-24"
   data-hero
 >
-  <div class="hero-bg absolute inset-0 -z-10" aria-hidden="true">
-    <canvas class="hero-canvas absolute inset-0 h-full w-full" data-liquid></canvas>
+  <!-- Corners: status top-left, socials top-right. Wide screens only, where the
+       pill leaves room; below that the bracket label carries the same words. -->
+  <div class="container-z pointer-events-none absolute inset-x-0 top-5 z-10 hidden items-start justify-between xl:flex">
+    <p class="pointer-events-auto text-[0.8125rem] leading-snug text-ink-soft" data-reveal>
+      {HERO.status[0]}<br />
+      <span class="inline-flex items-center gap-2">
+        <span class="hero-dot" aria-hidden="true"></span>{HERO.status[1]}
+      </span>
+    </p>
+    <ul class="hero-social pointer-events-auto" aria-label="Zenova on social media" data-reveal>
+      {
+        corner.map((x) => (
+          <li>
+            <a href={x.url} aria-label={x.label} target="_blank" rel="noopener">
+              {SHORT[x.label]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 
-  <div class="container-z relative">
-    <div class="mx-auto flex max-w-[60rem] flex-col items-center">
-      <p class="mono flex items-center gap-2.5 text-ink-soft" data-reveal>
-        <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true"></span>
-        {HERO.eyebrow}
-      </p>
+  <p class="hero-side bracket text-ink-soft" aria-hidden="true">{HERO.sideTag}</p>
 
-      <h1 class="display hero-title mt-7 text-ink" data-proximity>
-        {HERO.headline}<br />
-        <em class="accent-serif">{HERO.headlineAccent}</em>
-      </h1>
+  <div class="container-z relative my-auto">
+    <div class="wordmark" aria-hidden="true">
+      {
+        wordmark.map((ch, i) => (
+          <span class="wordmark__mask">
+            <span class="wordmark__ch" style={`--i:${i}`}>{ch}</span>
+          </span>
+        ))
+      }
+    </div>
 
-      <p
-        class="mt-7 max-w-[40rem] text-[1.0625rem] text-ink-soft sm:text-[1.1875rem]"
-        data-reveal
-        data-reveal-delay="0.45"
-      >
-        {HERO.sub}
-      </p>
-
-      <div class="hero-ctas mt-10 flex flex-wrap items-center justify-center gap-3" data-reveal data-reveal-delay="0.6">
-        <Button href={HERO.primaryHref} size="lg" arrow="split">{HERO.primaryCta}</Button>
-        <Button href={HERO.secondaryHref} variant="secondary" size="lg">{HERO.secondaryCta}</Button>
+    <div class="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div class="lg:col-span-7">
+        <p class="bracket text-ink-soft" data-reveal>{HERO.eyebrow}</p>
+        <h1 class="hero-title mt-5 text-ink" data-proximity>
+          {HERO.headline}<br />
+          <em class="accent-serif">{HERO.headlineAccent}</em>
+        </h1>
       </div>
 
-      <nav class="mt-14 w-full" aria-label="Services" data-reveal data-reveal-delay="0.75">
-        <ul class="hero-chips">
-          {
-            SERVICES.map((s) => (
-              <li>
-                <a href={`/services/${s.slug}`} class="hero-chip">
-                  <span class="hero-chip__n mono tabular-nums text-ink-faint">{s.n}</span>
-                  {s.title}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </div>
-  </div>
-
-  <div class="absolute bottom-8 left-1/2 hidden -translate-x-1/2 lg:block" data-reveal data-reveal-delay="0.9">
-    <div class="mono flex flex-col items-center gap-3 text-ink-soft">
-      <span class="scroll-cue h-8 w-px bg-gradient-to-b from-transparent via-brand to-transparent"></span>
+      <div class="lg:col-span-5 lg:pb-1">
+        <p
+          class="max-w-[30rem] text-[1rem] text-ink-soft sm:text-[1.0625rem]"
+          data-reveal
+          data-reveal-delay="0.35"
+        >
+          {HERO.sub}
+        </p>
+        <div class="hero-ctas mt-7 flex flex-wrap items-center gap-3" data-reveal data-reveal-delay="0.5">
+          <Button href={HERO.primaryHref} size="lg" arrow="split">{HERO.primaryCta}</Button>
+          <Button href={HERO.secondaryHref} variant="secondary" size="lg">{HERO.secondaryCta}</Button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* Static fallback, and the frame before the shader's first draw. Same
-     palette as the shader, so the handover is a soft fade, not a jump. */
-  .hero-bg {
-    background:
-      radial-gradient(60% 50% at 50% 0%, #bfe0ff 0%, transparent 70%),
-      radial-gradient(40% 50% at 0% 30%, #dcebff 0%, transparent 70%),
-      radial-gradient(40% 50% at 100% 25%, #9ccaff 0%, transparent 70%),
-      radial-gradient(30% 30% at 100% 0%, #ffe0ec 0%, transparent 70%),
-      #f6f9ff;
+  .hero {
+    background: var(--color-paper);
   }
 
-  .hero-canvas {
-    opacity: 0;
-    transition: opacity 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  .hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 1px rgb(10 10 10 / 0.55);
   }
-  .hero-canvas[data-ready] {
-    opacity: 1;
+
+  /* Lime marker behind the italic phrase. Cloned per line so a wrapped
+     phrase gets one bar per line, not one stretched box. */
+  .hero-title :global(em) {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding: 0 0.14em;
+    margin-left: -0.14em;
+    border-radius: 0.14em;
+    background: var(--color-brand);
+    color: var(--color-ink);
+  }
+
+  /* --- The wordmark ------------------------------------------------------
+     Sized so six letters span the container exactly: ~3.45em wide at this
+     tracking. Each letter sits in its own mask and rises into it. */
+  .wordmark {
+    display: flex;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: min(calc((100vw - 2 * var(--gutter)) / 3.62), 21.5rem, 38svh);
+    line-height: 0.82;
+    color: var(--color-ink);
+    user-select: none;
+  }
+  /* The tight tracking is done with overlapping masks, not letter-spacing:
+     negative tracking would shrink each mask below its glyph and shave the
+     right edge of every letter. */
+  .wordmark__mask + .wordmark__mask {
+    margin-left: -0.12em;
+  }
+  .wordmark__mask {
+    display: block;
+    overflow: hidden;
+    padding-inline: 0.03em;
+    /* A hair of room under the baseline so descending curves are not shaved. */
+    padding-bottom: 0.02em;
+  }
+  .wordmark__ch {
+    display: block;
+    animation: wm-rise 1100ms var(--ease-out-expo) both;
+    animation-delay: calc(80ms + var(--i) * 70ms);
+  }
+  @keyframes wm-rise {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  .hero-side {
+    position: absolute;
+    left: clamp(12px, 1.6vw, 28px);
+    top: 50%;
+    display: none;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%) rotate(180deg);
+    white-space: nowrap;
+  }
+  @media (min-width: 1280px) {
+    .hero-side {
+      display: inline-flex;
+    }
+  }
+
+  .hero-social {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    margin: 0;
+    list-style: none;
+    border: 1px solid rgb(10 10 10 / 0.1);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+  }
+  .hero-social a {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 999px;
+    color: var(--color-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition:
+      background-color 180ms var(--ease-out-expo),
+      color 180ms var(--ease-out-expo);
+  }
+  .hero-social a:hover {
+    background: var(--color-brand);
+    color: var(--color-ink);
   }
 
   .hero-title {
-    font-size: clamp(2.5rem, 6.4vw, 5.75rem);
-    line-height: 1.02;
+    font-size: clamp(1.75rem, 3.4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.06;
     letter-spacing: -0.035em;
+    max-width: 22ch;
   }
 
   /* --- Proximity text (lib/proximity-text.ts) ---------------------- */
@@ -107,8 +213,8 @@ import { HERO, SERVICES } from '../../data/site';
   .hero-title :global(.pt-char) {
     --k: 0;
     display: inline-block;
-    -webkit-text-stroke: calc(var(--k) * 1.4px) currentColor;
-    transform: translateY(calc(var(--k) * -4px));
+    -webkit-text-stroke: calc(var(--k) * 1px) currentColor;
+    transform: translateY(calc(var(--k) * -3px));
     transition:
       transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
       -webkit-text-stroke-width 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -135,7 +241,7 @@ import { HERO, SERVICES } from '../../data/site';
   /* Entrance: each word arrives out of a soft blur, left to right. */
   .hero-title:global(.pt-enter) :global(.pt-word) {
     animation: pt-in 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(120ms + var(--i) * 70ms);
+    animation-delay: calc(400ms + var(--i) * 70ms);
   }
   @keyframes pt-in {
     from {
@@ -150,69 +256,6 @@ import { HERO, SERVICES } from '../../data/site';
     }
   }
 
-  .hero-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid rgb(255 255 255 / 0.8);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.55);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: var(--color-ink);
-    font-size: 0.875rem;
-    transition:
-      background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (hover: hover) {
-    .hero-chip:hover {
-      background: #ffffff;
-      border-color: rgb(0 96 230 / 0.35);
-    }
-  }
-
-  /* Phones: an even 2×2 grid, every chip the same size. From 640px up they
-     sit in one centred, wrapping row at their natural widths. */
-  .hero-chips {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    max-width: 22rem;
-    margin-inline: auto;
-  }
-  .hero-chips .hero-chip {
-    width: 100%;
-    justify-content: center;
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 10px;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-  }
-  @media (max-width: 379px) {
-    .hero-chip__n {
-      display: none;
-    }
-  }
-  @media (min-width: 640px) {
-    .hero-chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      max-width: none;
-    }
-    .hero-chips .hero-chip {
-      width: auto;
-      gap: 10px;
-      padding: 0 16px;
-      font-size: 0.875rem;
-    }
-  }
-
   /* Under 480px the two CTAs stack full width, so neither wraps mid-label. */
   @media (max-width: 479px) {
     .hero-ctas > :global(.btn) {
@@ -220,28 +263,18 @@ import { HERO, SERVICES } from '../../data/site';
     }
   }
 
-  .scroll-cue {
-    animation: cue 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-    transform-origin: top;
-  }
-  @keyframes cue {
-    0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
-    50%      { transform: scaleY(1);   opacity: 1; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .scroll-cue { animation: none; }
+    .wordmark__ch {
+      animation: none;
+    }
   }
 </style>
 
 <script>
-  import { mountLiquid } from '../../lib/liquid-shader';
   import { mountProximityText } from '../../lib/proximity-text';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const canvas = hero?.querySelector<HTMLCanvasElement>('[data-liquid]');
   const title = hero?.querySelector<HTMLElement>('[data-proximity]');
-
-  if (hero && canvas) mountLiquid(canvas, hero);
 
   if (hero && title) {
     // Split after the webfont lands, so letter positions are measured on the

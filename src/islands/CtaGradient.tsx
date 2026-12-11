@@ -33,9 +33,9 @@ export default function CtaGradient() {
         className="cta-gradient__canvas"
         config={{
           type: 'aurora',
-          color1: '#102d72',
-          color2: '#1479d1',
-          color3: '#003b9f',
+          color1: '#050505',
+          color2: '#161616',
+          color3: '#3d4d00',
           speed: 1.95,
           scale: 2.25,
           noise: 0.2,

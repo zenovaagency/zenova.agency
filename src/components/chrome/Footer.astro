@@ -173,10 +173,10 @@ const link = 'text-ink-muted transition-colors hover:text-ink';
   .wm .grad-text :global(.wm__ch) {
     background-image: linear-gradient(
       100deg,
-      var(--color-brand-text) 0%,
-      var(--color-brand) 38%,
-      var(--color-sky) 74%,
-      var(--color-blush) 100%
+      var(--color-ink) 0%,
+      var(--color-ink) 45%,
+      #3a3a3a 75%,
+      #7a7a7a 100%
     );
     transform: translateY(118%);
     transition: transform 1100ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -189,9 +189,9 @@ const link = 'text-ink-muted transition-colors hover:text-ink';
   .wm__glow :global(.wm__ch) {
     background-image: radial-gradient(
       15rem circle at var(--gx, -50rem) var(--gy, 50%),
-      #0b3558 0%,
-      var(--color-brand-text) 34%,
-      rgb(255 174 203 / 0.9) 56%,
+      var(--color-brand) 0%,
+      var(--color-brand) 34%,
+      rgb(204 255 0 / 0.7) 56%,
       transparent 74%
     );
   }

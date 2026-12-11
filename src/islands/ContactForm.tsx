@@ -104,6 +104,41 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
+/**
+ * The two layers every .btn holds (see styles/buttons.css): the base, and a
+ * copy in the hover colours that a clip-path uncovers. The Astro <Button>
+ * renders the same structure.
+ */
+function BtnLayers({ chip = false, children }: { chip?: boolean; children: string }) {
+  const inner = (
+    <>
+      <span className="btn__label">{children}</span>
+      {chip && (
+        <span className="btn__chip" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      )}
+    </>
+  );
+  return (
+    <>
+      <span className="btn__layer btn__layer--base">{inner}</span>
+      <span className="btn__layer btn__layer--fill" aria-hidden="true">
+        {inner}
+      </span>
+      <span className="btn__spinner" aria-hidden="true" />
+    </>
+  );
+}
+
 export default function ContactForm({
   to,
   endpoint,
@@ -220,11 +255,11 @@ export default function ContactForm({
   if (status === 'sent') {
     return (
       <div className="p-2 sm:p-4" role="status">
-        <div className="grid h-12 w-12 place-items-center rounded-full bg-[#eef4ff]">
+        <div className="grid h-12 w-12 place-items-center rounded-full bg-[#f0f0f0]">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="m5 12.5 4.5 4.5L19 7.5"
-              stroke="#0060e6"
+              stroke="#0a0a0a"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -263,7 +298,7 @@ export default function ContactForm({
           }}
           className="btn btn--secondary mt-7"
         >
-          Start another brief
+          <BtnLayers>Start another brief</BtnLayers>
         </button>
       </div>
     );
@@ -321,7 +356,7 @@ export default function ContactForm({
         </div>
         {plan && (
           <p className="mt-3 flex items-center gap-2 text-[0.875rem] text-ink-muted">
-            <span className="rounded-full bg-[#eef4ff] px-2.5 py-1 text-brand-text">Scope</span>
+            <span className="rounded-full bg-[#f0f0f0] px-2.5 py-1 text-brand-text">Scope</span>
             {plan}
             <button
               type="button"
@@ -449,25 +484,9 @@ export default function ContactForm({
           type="submit"
           data-loading={status === 'sending' ? '' : undefined}
           aria-busy={status === 'sending' || undefined}
-          className="btn btn--primary btn--lg btn--split w-full sm:w-auto"
+          className="btn btn--primary btn--lg btn--chip w-full sm:w-auto"
         >
-          <span className="btn__label">Send brief</span>
-          <span className="btn__cell" aria-hidden="true">
-            <span className="btn__arrow">
-              {[0, 1].map((k) => (
-                <svg key={k} width="16" height="16" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              ))}
-            </span>
-          </span>
-          <span className="btn__spinner" aria-hidden="true" />
+          <BtnLayers chip>Send brief</BtnLayers>
         </button>
       </div>
       <p className="sr-only" role="status">

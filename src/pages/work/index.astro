@@ -314,16 +314,16 @@ const counts: [string, string][] = [
 
   .wash-2 {
     background:
-      radial-gradient(40% 46% at 90% 92%, rgb(0 107 255 / 0.5), transparent 66%),
-      radial-gradient(42% 52% at 68% 30%, rgb(111 182 255 / 0.45), transparent 72%),
+      radial-gradient(40% 46% at 90% 92%, rgb(204 255 0 / 0.5), transparent 66%),
+      radial-gradient(42% 52% at 68% 30%, rgb(204 255 0 / 0.45), transparent 72%),
       radial-gradient(30% 40% at 99% 20%, rgb(255 174 203 / 0.45), transparent 70%),
-      linear-gradient(180deg, #f0f6ff 0%, rgb(246 249 255 / 0) 100%);
+      linear-gradient(180deg, #f0f0f0 0%, rgb(246 249 255 / 0) 100%);
   }
 
   .svc-art {
     background: linear-gradient(
       var(--angle),
-      rgb(191 224 255 / 0.5) 0%,
+      rgb(110 110 110 / 0.5) 0%,
       rgb(244 248 255 / 0.9) 55%,
       rgb(255 224 236 / 0.55) 100%
     );
@@ -357,7 +357,7 @@ const counts: [string, string][] = [
 
   .work-filter__btn:hover {
     color: var(--color-ink);
-    background: rgb(11 53 88 / 0.05);
+    background: rgb(10 10 10 / 0.05);
   }
 
   .work-filter__btn[aria-pressed='true'] {
@@ -377,7 +377,7 @@ const counts: [string, string][] = [
     height: 22px;
     padding: 0 6px;
     border-radius: 999px;
-    background: rgb(11 53 88 / 0.07);
+    background: rgb(10 10 10 / 0.07);
     font-size: 0.75rem;
   }
 
@@ -414,8 +414,8 @@ const counts: [string, string][] = [
     border-radius: var(--radius-xl);
     background: #ffffff;
     box-shadow:
-      0 1px 2px rgb(11 53 88 / 0.06),
-      0 40px 80px -40px rgb(11 53 88 / 0.3);
+      0 1px 2px rgb(10 10 10 / 0.06),
+      0 40px 80px -40px rgb(10 10 10 / 0.3);
     transition: border-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -425,7 +425,7 @@ const counts: [string, string][] = [
     overflow: hidden;
     aspect-ratio: 3 / 2;
     border-radius: calc(var(--radius-xl) - var(--mat));
-    background: #e4e9f6;
+    background: #e4e4e4;
   }
 
   /* A hairline over the picture's edge, so a light screenshot never melts
@@ -434,7 +434,7 @@ const counts: [string, string][] = [
     content: '';
     position: absolute;
     inset: 0;
-    border: 1px solid rgb(11 53 88 / 0.08);
+    border: 1px solid rgb(10 10 10 / 0.08);
     border-radius: inherit;
     pointer-events: none;
   }
@@ -484,7 +484,7 @@ const counts: [string, string][] = [
     transition:
       opacity 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
       transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    box-shadow: 0 12px 30px -10px rgb(0 60 160 / 0.55);
+    box-shadow: 0 12px 30px -10px rgb(54 54 54 / 0.55);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -500,7 +500,7 @@ const counts: [string, string][] = [
     }
     .work-row:has(.work-media:hover) .work-media,
     .work-row:has(.work-title__link:hover) .work-media {
-      border-color: rgb(0 96 230 / 0.4);
+      border-color: rgb(10 10 10 / 0.4);
     }
     .work-row:has(.work-media:hover) .work-title__link,
     .work-title__link:hover {
@@ -517,7 +517,7 @@ const counts: [string, string][] = [
     display: block;
     font-size: clamp(3.5rem, 7vw, 6rem);
     line-height: 0.8;
-    color: rgb(11 53 88 / 0.16);
+    color: rgb(10 10 10 / 0.16);
   }
 
   .work-title {

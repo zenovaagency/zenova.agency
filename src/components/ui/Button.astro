@@ -1,4 +1,6 @@
 ---
+import ButtonInner from './ButtonInner.astro';
+
 /**
  * The one button. Styles live in styles/buttons.css so the React islands can
  * use the same classes.
@@ -6,22 +8,25 @@
  * A link when it has an `href` (navigation), a <button> when it does not
  * (actions). Never a <button> wrapped in a link or the other way round.
  *
- * Primary fills use --color-brand-text (#0060E6), never --color-brand
- * (#006BFF): white on #006BFF is ~4.45:1 and fails AA at 16px. This is an
- * audited constraint carried over from the previous site.
+ * Two layers sit inside: the base, and an identical "fill" copy in the hover
+ * colours that a clip-path uncovers. See buttons.css for the motion model.
+ *
+ *   primary             lime, a black disc grows out of the arrow
+ *   secondary           outline, a black dome rises from the bottom edge
+ *   on-dark             white, a lime disc grows out of the arrow
+ *   on-dark-secondary   white outline, a white dome rises
+ *
+ * Primary fills carry INK text, never white: white on lime fails contrast.
  *
  * `ghost` and `light` are the previous variant names, kept as aliases so an
  * old call site cannot silently render unstyled.
- *
- * Buttons never move: no drift toward the cursor and no hover lift. Only
- * colour, border and the arrow inside its chip change.
  */
 interface Props {
   href?: string;
   type?: 'button' | 'submit' | 'reset';
   variant?: 'primary' | 'secondary' | 'on-dark' | 'on-dark-secondary' | 'ghost' | 'light';
-  size?: 'sm' | 'md' | 'lg';
-  /** Defaults to an inline arrow on links and none on buttons. */
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  /** Defaults to a chip on links and none on buttons. `inline` and `split` look the same. */
   arrow?: 'inline' | 'split' | 'none';
   /** Off-site link: opens in a new tab and says so to screen readers. */
   external?: boolean;
@@ -46,79 +51,34 @@ const {
 
 const aliases: Record<string, string> = { ghost: 'secondary', light: 'on-dark' };
 const tone = aliases[variant] ?? variant;
-const arrowMode = arrow ?? (href ? 'inline' : 'none');
+const chip = (arrow ?? (href ? 'inline' : 'none')) !== 'none';
 
-const classes = [
-  'btn',
-  `btn--${tone}`,
-  size !== 'md' && `btn--${size}`,
-  arrowMode === 'split' && 'btn--split',
-  className,
-];
+const classes = ['btn', `btn--${tone}`, size !== 'md' && `btn--${size}`, chip && 'btn--chip', className];
 
 const isLink = href !== undefined;
 // A disabled link loses its href, so it drops out of the tab order and
 // cannot be followed; aria-disabled tells assistive tech why.
-const anchorAttrs = {
-  href: disabled ? undefined : href,
-  'aria-disabled': disabled ? ('true' as const) : undefined,
-  target: external ? '_blank' : undefined,
-  rel: external ? 'noopener' : undefined,
-};
-const buttonAttrs = { type, disabled: disabled || undefined };
+const attrs = isLink
+  ? {
+      href: disabled ? undefined : href,
+      'aria-disabled': disabled ? ('true' as const) : undefined,
+      target: external ? '_blank' : undefined,
+      rel: external ? 'noopener' : undefined,
+    }
+  : { type, disabled: disabled || undefined };
 const shared = {
   'data-loading': loading ? '' : undefined,
   'aria-busy': loading ? ('true' as const) : undefined,
 };
-
-const straight = 'M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5';
-const diagonal = 'M7 17 17 7m0 0H9m8 0v8';
-const d = external ? diagonal : straight;
+const Tag = isLink ? 'a' : 'button';
 ---
 
-{
-  isLink ? (
-    <a class:list={classes} {...anchorAttrs} {...shared} {...rest}>
-      <span class="btn__label">
-        <slot />
-        {external && <span class="sr-only"> (opens in a new tab)</span>}
-        {arrowMode === 'inline' && (
-          <span class:list={['btn__arrow', external && 'btn__arrow--external']} aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={d} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={d} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </span>
-        )}
-      </span>
-      {arrowMode === 'split' && (
-        <span class="btn__cell" aria-hidden="true">
-          <span class:list={['btn__arrow', external && 'btn__arrow--external']}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={d} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={d} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </span>
-        </span>
-      )}
-      {loading && <span class="btn__spinner" aria-hidden="true" />}
-    </a>
-  ) : (
-    <button class:list={classes} {...buttonAttrs} {...shared} {...rest}>
-      <span class="btn__label">
-        <slot />
-        {arrowMode === 'inline' && (
-          <span class="btn__arrow" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={straight} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={straight} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </span>
-        )}
-      </span>
-      {arrowMode === 'split' && (
-        <span class="btn__cell" aria-hidden="true">
-          <span class="btn__arrow">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={straight} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d={straight} stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </span>
-        </span>
-      )}
-      <span class="btn__spinner" aria-hidden="true" />
-    </button>
-  )
-}
+<Tag class:list={classes} {...attrs} {...shared} {...rest}>
+  <span class="btn__layer btn__layer--base">
+    <ButtonInner chip={chip} external={external}><slot /></ButtonInner>
+  </span>
+  <span class="btn__layer btn__layer--fill" aria-hidden="true">
+    <ButtonInner chip={chip} external={external} fill><slot /></ButtonInner>
+  </span>
+  <span class="btn__spinner" aria-hidden="true"></span>
+</Tag>

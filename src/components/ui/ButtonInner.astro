@@ -1,0 +1,35 @@
+---
+/**
+ * What goes inside one layer of a <Button>: the label, then the arrow chip.
+ *
+ * Button renders this twice — once as the visible base layer and once as the
+ * "fill" layer that a clip-path uncovers on hover — so the text is re-set
+ * in its hover colours instead of cross-fading through a muddy mid-tone.
+ * Only the base copy carries the "(opens in a new tab)" note; the fill copy
+ * is aria-hidden by its parent.
+ */
+interface Props {
+  chip?: boolean;
+  external?: boolean;
+  /** The hover copy: no screen-reader note. */
+  fill?: boolean;
+}
+const { chip = false, external = false, fill = false } = Astro.props;
+
+const straight = 'M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5';
+const diagonal = 'M7 17 17 7m0 0H9m8 0v8';
+---
+
+<span class="btn__label">
+  <slot />
+  {external && !fill && <span class="sr-only"> (opens in a new tab)</span>}
+</span>
+{
+  chip && (
+    <span class:list={['btn__chip', external && 'btn__chip--external']} aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d={external ? diagonal : straight} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  )
+}

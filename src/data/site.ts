@@ -75,6 +75,12 @@ export const HERO = {
   primaryHref: '/contact',
   secondaryCta: 'See our work',
   secondaryHref: '/work',
+  /** Two short lines top-left of the hero. Plain facts only — no claims. */
+  status: ['Software development studio', 'Now booking new projects'],
+  /** Vertical tag on the hero's left edge. */
+  sideTag: 'Web · Apps · AI · Marketing',
+  /** Label over the strip of work cards under the hero. */
+  stripLabel: 'Design concepts',
 };
 
 export const MARQUEE = [

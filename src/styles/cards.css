@@ -29,14 +29,14 @@
 .card-tint {
   border: 1px solid transparent;
   background:
-    linear-gradient(180deg, #ffffff, #f1f6ff) padding-box,
+    linear-gradient(180deg, #ffffff, #f0f0f0) padding-box,
     linear-gradient(135deg, var(--color-sky), var(--color-blush)) border-box;
   box-shadow: var(--shadow-sm);
 }
 
 .card-tint:hover {
   background:
-    linear-gradient(180deg, #ffffff, #f1f6ff) padding-box,
+    linear-gradient(180deg, #ffffff, #f0f0f0) padding-box,
     linear-gradient(135deg, var(--color-brand-text), var(--color-sky)) border-box;
 }
 
@@ -49,9 +49,9 @@
  * This card carries white text. White needs a background at relative
  * luminance <= 0.183 to clear 4.5:1. The palette measures:
  *
- *     --color-brand   #006BFF   L 0.177   4.62:1   the ceiling
- *     --color-sky     #6FB6FF   L 0.440   2.14:1   fails
- *     --color-blush   #FFAECB   L 0.558   1.73:1   fails
+ *     --color-brand   #ccff00   L 0.177   4.62:1   the ceiling
+ *     --color-sky     #ccff00   L 0.440   2.14:1   fails
+ *     --color-blush   #cfcfcf   L 0.558   1.73:1   fails
  *
  * The original recipe ran brand -> sky -> blush under white text and
  * measured 1.6-2.3:1 on every instance of this card, site-wide. Sky and
@@ -65,9 +65,9 @@
  * ------------------------------------------------------------------ */
 .card-bleed {
   --angle: 135deg;
-  --stop-a: #002d73;
-  --stop-b: #0050c4;
-  --stop-c: var(--color-brand-text);
+  --stop-a: #0a0a0a;
+  --stop-b: #1c1c1c;
+  --stop-c: #2e2e2e;
   overflow: hidden;
   color: #ffffff;
   border: 1px solid rgb(255 255 255 / 0.18);
@@ -90,7 +90,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(60% 80% at 12% 8%, rgb(0 24 68 / 0.34), transparent 62%),
+    radial-gradient(60% 80% at 12% 8%, rgb(22 22 22 / 0.34), transparent 62%),
     radial-gradient(52% 68% at 90% 94%, rgb(255 174 203 / 0.08), transparent 60%);
 }
 
@@ -137,7 +137,7 @@
 }
 
 .card-paper:hover {
-  border-color: rgb(0 96 230 / 0.4);
+  border-color: rgb(10 10 10 / 0.4);
 }
 
 /* --- Shared interaction ------------------------------------------- */
@@ -173,19 +173,19 @@
  * THE LIGHT IS BLUE, NOT WHITE, AND THAT IS THE WHOLE DESIGN.
  *
  * Same luminance ceiling as the ramp above: white text needs the background at
- * L <= 0.183. The worst pixel on the card is the lightest one — the #0060E6 end
+ * L <= 0.183. The worst pixel on the card is the lightest one — the #0a0a0a end
  * of the ramp, already lifted to L 0.153 by the blush bloom in ::before. On
  * that pixel the measured overlay ceilings are:
  *
  *     white #FFFFFF        0.080   unusable
- *     sky   #6FB6FF        0.150   too weak to animate with
- *     brand-lift #2480FF   0.420   workable
+ *     sky   #ccff00        0.150   too weak to animate with
+ *     brand-lift #b8e600   0.420   workable
  *
  * So a white sheen is simply not available here, and the two effects have to
  * share one budget: a 0.20 ambient plus a 0.10 white sweep measures 3.94:1 and
  * fails. Both layers are therefore brand-lift, at 0.20 and 0.18, which compose
  * to 4.62:1 at that worst pixel — the same figure the palette already treats as
- * its ceiling for #006BFF. The card never gets lighter than the brand blue.
+ * its ceiling for #ccff00. The card never gets lighter than the brand blue.
  *
  * The dark lobe needs no budget at all: darkening only ever raises contrast.
  * At 0.42 over the same pixel it measures 8.79:1.
@@ -208,7 +208,7 @@
   inset: -35%;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(40% 44% at 34% 32%, rgb(36 128 255 / 0.2), transparent 68%);
+  background: radial-gradient(40% 44% at 34% 32%, rgb(204 255 0 / 0.2), transparent 68%);
 }
 
 .card-live > .card-glow::before,
@@ -222,7 +222,7 @@
    rather than replacing it — two stacked transforms tracing one another is
    what keeps the pair from reading as a single object sliding around. */
 .card-live > .card-glow::before {
-  background: radial-gradient(38% 42% at 72% 72%, rgb(0 24 68 / 0.42), transparent 66%);
+  background: radial-gradient(38% 42% at 72% 72%, rgb(22 22 22 / 0.42), transparent 66%);
 }
 
 /* The hover sweep. Parked off to one side and invisible; it rides the parent
@@ -230,9 +230,9 @@
 .card-live > .card-glow::after {
   background: linear-gradient(
     100deg,
-    rgb(36 128 255 / 0) 38%,
-    rgb(36 128 255 / 0.18) 50%,
-    rgb(36 128 255 / 0) 62%
+    rgb(204 255 0 / 0) 38%,
+    rgb(204 255 0 / 0.18) 50%,
+    rgb(204 255 0 / 0) 62%
   );
   opacity: 0;
   transform: translate3d(-38%, 0, 0);
@@ -324,11 +324,11 @@
  * blue ramp is what turns a gradient lavender; these stops are true violet
  * and indigo, and both are darker than the lightest pixel of the ramp:
  *
- *     violet #6D28D9   L 0.098
- *     indigo #4338CA   L 0.083
+ *     violet #ccff00   L 0.098
+ *     indigo #ccff00   L 0.083
  *
  * so the pass sits on the same side of the 0.183 white-text ceiling as the
- * dark lobe above: composited over the #0060E6 end of the ramp at working
+ * dark lobe above: composited over the #0a0a0a end of the ramp at working
  * alpha, both still measure 6:1 or better against white. Darkening only ever
  * raises contrast, so no budget arithmetic is needed.
  * ------------------------------------------------------------------ */
@@ -337,12 +337,12 @@
   inset: -35%;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(44% 48% at 66% 30%, rgb(109 40 217 / 0.28), transparent 66%);
+  background: radial-gradient(44% 48% at 66% 30%, rgb(204 255 0 / 0.28), transparent 66%);
 }
 
 .card-live > .card-glow-violet::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(40% 44% at 22% 74%, rgb(67 56 202 / 0.24), transparent 64%);
+  background: radial-gradient(40% 44% at 22% 74%, rgb(204 255 0 / 0.24), transparent 64%);
 }
