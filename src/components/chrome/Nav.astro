@@ -405,6 +405,26 @@ const more = [
     outline-offset: 2px;
   }
 
+  /* Touch: the global 44px minimum would stretch the 36px round controls into
+     ovals (width stays 36), and the 44px CTA would overflow the 52px bar. So on
+     touch every control is a true 44x44 circle and the bar grows to fit. */
+  @media (pointer: coarse) {
+    .island__bar {
+      height: 56px;
+      padding: 6px;
+    }
+    .island__logo,
+    .island__toggle,
+    .island__social a {
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+    }
+    .island__logo {
+      align-items: center;
+    }
+  }
+
   /* Below 360px two columns get cramped, and the capsule fills the width. */
   @media (max-width: 359px) {
     .island {

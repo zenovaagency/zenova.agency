@@ -2,10 +2,6 @@
 import Picture from '../ui/Picture.astro';
 import Button from '../ui/Button.astro';
 import Logo from '../chrome/Logo.astro';
-import horizonGrove from '../../assets/works/project-1.png';
-import project2 from '../../assets/works/project-2.png';
-import project3 from '../../assets/works/project-3.png';
-import project4 from '../../assets/works/project-4.png';
 import { SERVICES } from '../../data/site';
 import { published, projectKind, KIND_LABEL } from '../../data/projects';
 
@@ -23,62 +19,22 @@ import { published, projectKind, KIND_LABEL } from '../../data/projects';
 const titleOf = new Map(SERVICES.map((s) => [s.slug, s.title]));
 const real = published().filter((p) => projectKind(p) === 'concept' && p.image);
 
-/**
- * Placeholder pictures for now: every card shows a neutral tile instead of the
- * project screenshot. Set to false to bring the real images back.
- */
-const PLACEHOLDER_IMAGES = true;
-
 interface Card {
   title: string;
   year: string;
   href?: string;
   tags: string[];
   image?: { src: any; alt: string };
-  /** Show `image` even while PLACEHOLDER_IMAGES is on. */
-  showImage?: boolean;
 }
 const SLOTS = 5;
 
-/**
- * Pictures set by hand for specific projects (10:9 exports in src/assets/works).
- * A project listed here shows its picture even while PLACEHOLDER_IMAGES is on.
- */
-const PICTURES: Record<string, { src: any; alt: string }> = {
-  'nexa-properties': {
-    src: project2,
-    alt: 'Residential real estate website concept: hero, property categories, market insight cards and an FAQ.',
-  },
-  homeease: {
-    src: project4,
-    alt: 'Residential real estate website concept: hero, property categories, market insight cards and an FAQ.',
-  },
-  savore: {
-    src: project3,
-    alt: 'Residential real estate website concept: hero, property categories, market insight cards and an FAQ.',
-  },
-};
-
-const cards: Card[] = [
-  {
-    title: 'Horizon Grove',
-    year: '2026',
-    tags: ['Design concept', 'Web Development'],
-    image: {
-      src: horizonGrove,
-      alt: 'Horizon Grove residential real estate website concept: full-screen hero, property categories, market insight cards and an FAQ.',
-    },
-    showImage: true,
-  },
-  ...real.slice(0, SLOTS - 1).map((p) => ({
+const cards: Card[] = real.slice(0, SLOTS).map((p) => ({
   title: p.title,
   year: p.year,
   href: `/work/${p.slug}`,
   tags: [KIND_LABEL[projectKind(p)], titleOf.get(p.service) ?? ''],
-  image: PICTURES[p.slug] ?? { src: p.image!.src, alt: p.image!.alt },
-  showImage: p.slug in PICTURES,
-})),
-];
+  image: { src: p.image!.src, alt: p.image!.alt },
+}));
 // Empty slots complete the 2 + 3 grid. Clearly labelled, no invented clients.
 while (cards.length < SLOTS) {
   cards.push({ title: 'Next project', year: '2026', tags: ['Coming soon'] });
@@ -112,7 +68,7 @@ const rows = [
                 <li data-reveal data-reveal-delay={i * 0.08}>
                   <Tag href={p.href} class="fw-card group" aria-label={p.href ? `${p.title}, ${p.tags[0]}` : undefined}>
                     <span class:list={['fw-card__media', `fw-card__media--${r.row}`]}>
-                      {(!PLACEHOLDER_IMAGES || p.showImage) && p.image ? (
+                      {p.image ? (
                         <Picture
                           src={p.image.src}
                           alt={p.image.alt}
@@ -128,7 +84,7 @@ const rows = [
                           </svg>
                         </span>
                       )}
-                      {(p.href || p.showImage) && <span class="fw-card__mark" aria-hidden="true"><Logo badge size={68} /></span>}
+                      {p.href && <span class="fw-card__mark" aria-hidden="true"><Logo badge size={68} /></span>}
                     </span>
                     <span class="fw-card__meta">
                       <span class="fw-card__id">
@@ -282,6 +238,17 @@ const rows = [
     line-height: 1;
     white-space: nowrap;
     color: var(--color-ink);
+  }
+
+  /* On a phone the tags sit under the name instead of squeezing it. */
+  @media (max-width: 479px) {
+    .fw-card__meta {
+      flex-direction: column;
+      gap: 12px;
+    }
+    .fw-card__tags {
+      justify-content: flex-start;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

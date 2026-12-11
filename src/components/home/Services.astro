@@ -258,6 +258,19 @@ const icons: Record<string, string[]> = {
     flex-direction: column;
     gap: 14px;
   }
+  /* Four stacked cards: keep each short enough that the list still scans. */
+  @media (max-width: 1023px) {
+    .svc-list {
+      gap: 10px;
+    }
+    .svc-card {
+      min-height: 0;
+    }
+    .svc-card__art {
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+    }
+  }
 
   /* ---------- lg+: list left, one stacked card right ---------- */
   @media (min-width: 1024px) {
