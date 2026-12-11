@@ -51,6 +51,14 @@ export const SITE = {
 };
 
 /**
+ * The choices a visitor ticks on a project enquiry (the /contact form and the
+ * home page's contact builder). They describe what the visitor has in mind,
+ * not what we charge: pricing is agreed on a call and never published.
+ */
+export const BUDGETS = ['Under $10k', '$10k–25k', '$25k–50k', '$50k+', 'Not sure yet'];
+export const TIMELINES = ['As soon as possible', 'In 1–3 months', 'In 3–6 months', 'Flexible'];
+
+/**
  * Primary navigation. Every entry is a real route — nothing here points at an
  * in-page id, so a link works the same from any page on the site.
  *

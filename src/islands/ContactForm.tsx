@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BUDGETS, TIMELINES } from '../data/site';
 
 /**
  * The project brief.
@@ -20,8 +21,6 @@ export interface ServiceOption {
   title: string;
 }
 
-const BUDGETS = ['Under $10k', '$10k–25k', '$25k–50k', '$50k+', 'Not sure yet'];
-const TIMELINES = ['As soon as possible', 'In 1–3 months', 'In 3–6 months', 'Flexible'];
 const NOT_SURE = 'Not sure yet';
 const SEND_TIMEOUT_MS = 15_000;
 

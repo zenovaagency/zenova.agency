@@ -1,0 +1,107 @@
+---
+import ContactBuilder from '../../islands/ContactBuilder';
+import Button from '../ui/Button.astro';
+import Logo from '../chrome/Logo.astro';
+import { SITE, SERVICES } from '../../data/site';
+import '../../styles/contact-section.css';
+
+/**
+ * [ Contact ] — the home page's closing section.
+ *
+ * Left: a sentence the visitor finishes by tapping chips (islands/ContactBuilder.tsx),
+ * which posts to the same /api/contact as the /contact page. Right: the contact
+ * card, with the address to copy, the call link and the socials.
+ *
+ * Nothing here is invented: the address, call link and socials come from SITE.
+ * There is no phone or WhatsApp because the site has none; add them to SITE first. No
+ * product copy and no prices: this is the agency's door, and budget is the
+ * visitor's own answer.
+ */
+const services = SERVICES.map((s) => ({ slug: s.slug, title: s.title }));
+---
+
+<section id="contact" class="section-y relative" aria-labelledby="contact-title">
+  <div class="container-z">
+    <div class="flex flex-col items-center text-center">
+      <p class="bracket text-ink-soft" data-reveal>Contact</p>
+      <h2 id="contact-title" class="h1 mt-5 text-ink" data-split>
+        Tell us what you’re <em class="accent-serif">building.</em>
+      </h2>
+      <p class="mt-4 max-w-[34rem] text-ink-muted" data-reveal>
+        Finish the sentence, or take the card and reach us your own way.
+      </p>
+    </div>
+
+    <div class="cs-grid mt-12 lg:mt-16">
+      <div class="cs-builder" data-reveal>
+        <ContactBuilder client:visible to={SITE.email} endpoint={SITE.contactEndpoint} services={services} />
+      </div>
+
+      <div class="cs-side">
+        <div data-reveal data-reveal-delay="0.08">
+          <article class="cs-card" aria-label="Zenova contact card">
+            <div class="cs-card__top">
+              <Logo badge size={44} />
+            </div>
+
+            <div>
+              <p class="cs-card__kicker">Say hello</p>
+              <p class="cs-card__title">Prefer to skip the sentence?</p>
+            </div>
+
+            <div class="cs-card__mail">
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              <button type="button" class="cs-copy" data-cs-copy={SITE.email}>Copy</button>
+            </div>
+            <span class="sr-only" role="status" aria-live="polite" data-cs-copy-status></span>
+
+            <div class="cs-card__cta">
+              <Button href={SITE.calendlyUrl} external icon="calendar" size="lg">Book a call</Button>
+            </div>
+
+            <ul class="cs-card__foot" aria-label="Zenova elsewhere">
+              {
+                SITE.socials.map((s) => (
+                  <li>
+                    <a class="cs-social" href={s.url} target="_blank" rel="me noopener noreferrer">
+                      {s.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Click-to-copy for the address on the card.
+  document.querySelectorAll<HTMLButtonElement>('[data-cs-copy]').forEach((btn) => {
+    const status = btn.closest('.cs-card')?.querySelector<HTMLElement>('[data-cs-copy-status]');
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.csCopy ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // Clipboard blocked (insecure context, permissions): select the address
+        // so the visitor can copy it by hand.
+        const link = btn.previousElementSibling;
+        if (link) window.getSelection()?.selectAllChildren(link);
+        return;
+      }
+      btn.textContent = 'Copied';
+      btn.classList.add('is-copied');
+      if (status) status.textContent = `${text} copied to clipboard`;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('is-copied');
+        if (status) status.textContent = '';
+      }, 1800);
+    });
+  });
+</script>

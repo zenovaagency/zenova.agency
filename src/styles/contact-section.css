@@ -1,0 +1,530 @@
+/*
+ * Home page contact section: the sentence builder (islands/ContactBuilder.tsx)
+ * and the contact card (components/home/Contact.astro).
+ *
+ * Plain prefixed classes (cs-*) rather than scoped styles, because Astro's
+ * scoping does not reach into a React island. Lime is only ever a surface
+ * behind ink text, never text itself on a light background.
+ */
+
+/* ───────────────────────── layout ───────────────────────── */
+
+.cs-grid {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .cs-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .cs-builder {
+    grid-column: span 7 / span 7;
+  }
+  .cs-side {
+    grid-column: span 5 / span 5;
+    position: sticky;
+    top: 112px;
+  }
+}
+
+/* ───────────────────────── builder ───────────────────────── */
+
+.cs-builder {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background: #ffffff;
+  padding: clamp(22px, 4vw, 44px);
+  box-shadow: var(--shadow-sm);
+}
+
+.cs-form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.4vw, 26px);
+}
+
+.cs-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+.cs-progress__track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+
+.cs-progress__bar {
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand);
+  transform-origin: left center;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The sentence. */
+.cs-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 1.3vw + 0.95rem, 1.875rem);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.cs-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A blank inside the sentence: dashed until it holds something. */
+.cs-blank {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 0.3em;
+  margin: 0 0.05em;
+  border: 0;
+  border-bottom: 2px dashed var(--color-line-strong);
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+  transition:
+    background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-blank::placeholder {
+  color: var(--color-ink-faint);
+  font-weight: 400;
+}
+
+.cs-blank:hover {
+  border-bottom-color: rgb(10 10 10 / 0.5);
+}
+
+.cs-blank:focus {
+  outline: none;
+  border-bottom: 2px solid var(--color-ink);
+  background: var(--color-sky-soft);
+}
+
+.cs-blank:not(:placeholder-shown) {
+  border-bottom: 2px solid var(--color-ink);
+}
+
+.cs-blank--bad {
+  border-bottom: 2px solid #c8384f;
+}
+
+/* Chips. */
+.cs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-chips--bad {
+  padding: 8px;
+  margin: -8px;
+  border-radius: 20px;
+  outline: 1.5px dashed #c8384f;
+}
+
+.cs-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-chip:hover {
+  border-color: var(--color-ink);
+  transform: translateY(-1px);
+}
+
+.cs-chip:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* The tick takes no room until the chip is chosen. */
+.cs-chip__tick {
+  display: inline-grid;
+  place-items: center;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-chip[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-brand);
+  color: var(--color-ink);
+  animation: cs-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cs-chip[aria-pressed='true'] .cs-chip__tick {
+  width: 12px;
+  margin-right: 8px;
+  opacity: 1;
+}
+
+@keyframes cs-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Note + actions. */
+.cs-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-note__label {
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+}
+
+.cs-note__input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 14px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  resize: vertical;
+}
+
+.cs-note__input:focus {
+  outline: none;
+  border-color: var(--color-ink);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgb(10 10 10 / 0.12);
+}
+
+.cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.cs-add {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cs-add:hover {
+  color: var(--color-ink);
+}
+
+.cs-add:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.cs-errors:empty {
+  display: none;
+}
+
+.cs-errors p {
+  margin: 0 0 4px;
+  color: #b3263e;
+  font-size: 0.875rem;
+}
+
+.cs-alert {
+  border: 1px solid #c8384f;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.cs-alert a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Honeypot: off-screen rather than display:none, which some bots skip. */
+.cs-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Sent state. */
+.cs-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(8px, 2vw, 24px) 0;
+}
+
+.cs-sent__badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-ink);
+}
+
+.cs-sent__title {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+.cs-sent__body {
+  margin: 0 0 8px;
+  color: var(--color-ink-muted);
+}
+
+.cs-sent__body a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────────────────────── contact card ───────────────────────── */
+
+.cs-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 420px;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--radius-xl);
+  background: var(--color-ink);
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Soft lime glow: a large blurred wash from the top right, and a fainter one
+   low on the left. Static, so there is nothing to follow and nothing to pause. */
+.cs-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgb(204 255 0 / 0.26), transparent 70%),
+    radial-gradient(60% 45% at 0% 100%, rgb(204 255 0 / 0.1), transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.cs-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cs-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-card__kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.cs-card__title {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.6vw + 1.2rem, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.cs-card__mail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.cs-card__mail a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.cs-card__mail a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cs-copy {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-copy:hover {
+  background: var(--color-brand);
+}
+
+.cs-copy.is-copied {
+  background: var(--color-brand);
+}
+
+.cs-copy:focus-visible,
+.cs-card a:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+.cs-card__cta {
+  display: flex;
+}
+
+/* The primary button's hover fill is ink, which is the card's own colour, so on
+   this card it would vanish. Here the hover wipe is white with an ink chip, and
+   the focus ring is lime, as on the other dark-surface buttons. */
+.cs-card .btn--primary {
+  --f-bg: #ffffff;
+  --f-fg: var(--color-ink);
+  --f-chip-bg: var(--color-ink);
+  --f-chip-fg: var(--color-brand);
+}
+
+.cs-card .btn:focus-visible {
+  outline-color: var(--color-brand);
+}
+
+.cs-card__foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-social {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition:
+    background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-social:hover {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-ink);
+}
+
+/* ───────────────────────── small screens + motion ───────────────────────── */
+
+@media (max-width: 640px) {
+  .cs-chip {
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+  .cs-card {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-chip[aria-pressed='true'] {
+    animation: none;
+  }
+  .cs-progress__bar,
+  .cs-chip,
+  .cs-chip__tick {
+    transition: none;
+  }
+}
