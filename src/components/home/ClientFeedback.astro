@@ -1,0 +1,301 @@
+---
+import { TESTIMONIALS, TESTIMONIALS_COPY, FEEDBACK_COPY, photoUrl } from '../../data/testimonials';
+import { SERVICES } from '../../data/site';
+
+/**
+ * [ Client's Feedback ] — one large quote on a black card beside three smaller
+ * ones. Static: no drifting row, so nothing to pause.
+ *
+ * Content lives in data/testimonials.ts, whose header explains why today's
+ * entries are labelled samples and how to swap in real ones. The "Sample"
+ * pill on every card and the disclosure line are driven by each entry's
+ * `sample` flag, so they leave on their own once the quotes are real. Do not
+ * hide them while any entry is still a sample.
+ */
+const titleOf = new Map(SERVICES.map((s) => [s.slug, s.title]));
+const [featured, ...rest] = TESTIMONIALS.slice(0, 4);
+const small = rest.slice(0, 3);
+const hasSamples = TESTIMONIALS.slice(0, 4).some((t) => t.sample);
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+const QUOTE_PATH = 'M0 0h8.5v9.5L5 18H1.5l2.6-8.5H0V0Zm12.5 0H21v9.5L17.5 18H14l2.6-8.5h-4.1V0Z';
+---
+
+{
+  featured && (
+    <section id="feedback" class="section-y relative" aria-labelledby="feedback-title">
+      <div class="container-z">
+        <div class="flex flex-col items-center text-center">
+          <p class="bracket text-ink-soft" data-reveal>{FEEDBACK_COPY.eyebrow}</p>
+          <h2 id="feedback-title" class="h1 mt-5 text-ink" data-split>{FEEDBACK_COPY.title}</h2>
+          <p class="mt-4 text-ink-muted" data-reveal>{FEEDBACK_COPY.sub}</p>
+          {hasSamples && (
+            <p class="mx-auto mt-3 max-w-[40rem] text-[0.8125rem] leading-relaxed text-ink-faint" data-reveal>
+              {TESTIMONIALS_COPY.sampleNote}
+            </p>
+          )}
+        </div>
+
+        <div class="mt-12 grid gap-5 lg:mt-16 lg:grid-cols-12">
+          <figure class="cf-feature lg:col-span-7" data-reveal>
+            <div class="cf-feature__top">
+              <svg class="cf-feature__mark" width="44" height="36" viewBox="0 0 22 18" fill="currentColor" aria-hidden="true">
+                <path d={QUOTE_PATH} />
+              </svg>
+              {featured.sample && <span class="cf-sample cf-sample--dark">Sample</span>}
+            </div>
+            <blockquote class="cf-feature__quote">
+              <p>{featured.quote}</p>
+            </blockquote>
+            <figcaption class="cf-feature__foot">
+              <div class="cf-who">
+                <span class="cf-avatar cf-avatar--lg" aria-hidden="true">
+                  <span>{initials(featured.name)}</span>
+                  {featured.photo && (
+                    <img
+                      src={photoUrl(featured.photo.src, 160, 160)}
+                      alt=""
+                      width="80"
+                      height="80"
+                      loading="lazy"
+                      decoding="async"
+                      onerror="this.remove()"
+                    />
+                  )}
+                </span>
+                <span class="cf-who__text">
+                  <span class="cf-who__name">{featured.name}</span>
+                  <span class="cf-who__role">{featured.role}, {featured.company}</span>
+                  <span class="cf-who__role">{featured.location}</span>
+                </span>
+              </div>
+              {featured.result && (
+                <p class="cf-result">
+                  <span class="cf-result__value">{featured.result.value}</span>
+                  <span class="cf-result__label">{featured.result.label}</span>
+                </p>
+              )}
+            </figcaption>
+          </figure>
+
+          <ul class="cf-side lg:col-span-5">
+            {small.map((t, i) => (
+              <li data-reveal data-reveal-delay={(i + 1) * 0.08}>
+                <figure class="cf-card">
+                  <div class="cf-card__top">
+                    <span class="cf-tag">{titleOf.get(t.service)}</span>
+                    {t.sample && <span class="cf-sample">Sample</span>}
+                  </div>
+                  <blockquote class="cf-card__quote">
+                    <p>{t.quote}</p>
+                  </blockquote>
+                  <figcaption class="cf-who cf-who--sm">
+                    <span class="cf-avatar" aria-hidden="true">
+                      <span>{initials(t.name)}</span>
+                      {t.photo && (
+                        <img
+                          src={photoUrl(t.photo.src, 112, 112)}
+                          alt=""
+                          width="56"
+                          height="56"
+                          loading="lazy"
+                          decoding="async"
+                          onerror="this.remove()"
+                        />
+                      )}
+                    </span>
+                    <span class="cf-who__text">
+                      <span class="cf-who__name">{t.name}</span>
+                      <span class="cf-who__role">{t.role}, {t.company}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* ---------- Featured quote ---------- */
+  .cf-feature {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 28px;
+    border-radius: 32px;
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+  @media (min-width: 640px) {
+    .cf-feature {
+      padding: 40px;
+    }
+  }
+  .cf-feature__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cf-feature__mark {
+    color: var(--color-brand);
+  }
+  .cf-feature__quote {
+    flex: 1;
+    font-size: clamp(1.375rem, 1rem + 1.1vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .cf-feature__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .cf-result {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 14rem;
+  }
+  .cf-result__value {
+    font-size: 2.5rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-brand);
+  }
+  .cf-result__label {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  /* ---------- Small cards ---------- */
+  .cf-side {
+    display: grid;
+    gap: 20px;
+    padding: 0;
+    list-style: none;
+  }
+  .cf-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+    padding: 24px;
+    border-radius: 26px;
+    border: 1px solid var(--color-line);
+    background: #ffffff;
+    color: var(--color-ink);
+  }
+  .cf-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cf-card__quote {
+    flex: 1;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ---------- Shared ---------- */
+  .cf-tag {
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #ececec;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+  .cf-sample {
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--color-ink);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+  .cf-sample--dark {
+    border-color: rgb(255 255 255 / 0.5);
+    color: #ffffff;
+  }
+
+  .cf-who {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cf-who__text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .cf-who__name {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .cf-who__role {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .cf-who--sm .cf-who__role {
+    color: var(--color-ink-muted);
+  }
+
+  /* Monogram sits behind the photo and shows only if the photo fails. */
+  .cf-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-sky);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .cf-avatar--lg {
+    width: 64px;
+    height: 64px;
+    font-size: 1.125rem;
+  }
+  .cf-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

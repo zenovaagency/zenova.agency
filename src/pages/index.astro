@@ -7,23 +7,18 @@ import TechStrip from '../components/home/TechStrip.astro';
 import FeaturedWorks from '../components/home/FeaturedWorks.astro';
 import Services from '../components/home/Services.astro';
 import FeaturedProduct from '../components/home/FeaturedProduct.astro';
-import CaseStudies from '../components/home/CaseStudies.astro';
-import Process from '../components/home/Process.astro';
-import Faq from '../components/home/Faq.astro';
-import Cta from '../components/chrome/Cta.astro';
+import ClientFeedback from '../components/home/ClientFeedback.astro';
 import JsonLd from '../components/chrome/JsonLd.astro';
 import { webSite } from '../lib/schema';
 
 /*
- * Reading order is the order a business owner decides in: what you do for
- * me (services), the product we build and run ourselves (Truplexy, right
- * after the services it grew out of), proof (work), how it would go
- * (process), what it costs and who owns it (FAQ), then the ask. The hero
- * stays about client work: Zenova is a studio first.
+ * Reading order: the work, what we do for you (services), then the product we
+ * build and run ourselves (Truplexy, right after the services it grew out of),
+ * then what clients say.
+ * The hero stays about client work: Zenova is a studio first.
  *
- * The keyword Marquee is no longer on the home page — it repeated the
- * service names as slogans directly above the services themselves. The
- * component is kept in chrome/ for reuse.
+ * The keyword Marquee is not on the home page. The component is kept in
+ * chrome/ for reuse.
  */
 ---
 
@@ -38,10 +33,7 @@ import { webSite } from '../lib/schema';
     <FeaturedWorks />
     <Services />
     <FeaturedProduct />
-    <CaseStudies />
-    <Process />
-    <Faq />
-    <Cta />
+    <ClientFeedback />
   </main>
   <Footer />
 </Base>

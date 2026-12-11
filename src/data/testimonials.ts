@@ -238,3 +238,10 @@ export const TESTIMONIALS_COPY = {
   sampleNote:
     'These are sample quotes from invented people, pictured with stock photos, shown while real client testimonials are collected. They are placeholders, not endorsements.',
 };
+
+/** Copy for the home page's Client's Feedback section (components/home/ClientFeedback.astro). */
+export const FEEDBACK_COPY = {
+  eyebrow: 'Client’s Feedback',
+  title: 'What clients say.',
+  sub: 'Scope, timing and results, in their words.',
+};
