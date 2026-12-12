@@ -265,10 +265,30 @@ const wordmark = SITE.name.toUpperCase().split('');
     }
   }
 
-  /* Under 480px the two CTAs stack full width, so neither wraps mid-label. */
+  /* Under 480px the two CTAs are smaller and share one row. The size comes from
+     the button's own custom properties, so the chip scales with it; 44px keeps
+     the touch target. */
   @media (max-width: 479px) {
+    .hero-ctas {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
     .hero-ctas > :global(.btn) {
-      width: 100%;
+      --btn-h: 44px;
+      --btn-px: 14px;
+      --btn-gap: 8px;
+      flex: 0 1 auto;
+      min-width: 0;
+      font-size: 0.875rem;
+    }
+  }
+  /* Narrowest phones: drop the secondary's arrow chip so both still fit a row. */
+  @media (max-width: 359px) {
+    .hero-ctas > :global(.btn--secondary .btn__chip) {
+      display: none;
+    }
+    .hero-ctas > :global(.btn--secondary .btn__layer) {
+      padding-right: var(--btn-px);
     }
   }
 

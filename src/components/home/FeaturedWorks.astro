@@ -3,7 +3,7 @@ import Picture from '../ui/Picture.astro';
 import Button from '../ui/Button.astro';
 import Logo from '../chrome/Logo.astro';
 import { SERVICES } from '../../data/site';
-import { published, projectKind, KIND_LABEL } from '../../data/projects';
+import { published, projectKind } from '../../data/projects';
 
 /**
  * [ Featured Works ] — a big centred heading, one button to the full list, and
@@ -32,7 +32,7 @@ const cards: Card[] = real.slice(0, SLOTS).map((p) => ({
   title: p.title,
   year: p.year,
   href: `/work/${p.slug}`,
-  tags: [KIND_LABEL[projectKind(p)], titleOf.get(p.service) ?? ''],
+  tags: [titleOf.get(p.service) ?? ''],
   image: { src: p.image!.src, alt: p.image!.alt },
 }));
 // Empty slots complete the 2 + 3 grid. Clearly labelled, no invented clients.
@@ -58,22 +58,29 @@ const rows = [
       </div>
     </div>
 
-    <div class="mt-14 flex flex-col gap-y-12 lg:mt-20">
+    {/* Phone: the first card runs full width, the rest sit two to a row (both
+        <ul>s dissolve into one grid). From sm up, the 2-over-3 rows take over. */}
+    <div class="mt-14 grid grid-cols-2 gap-x-3 gap-y-5 sm:flex sm:flex-col sm:gap-y-12 lg:mt-20">
       {
         rows.map((r) => (
-          <ul class={`grid grid-cols-1 gap-x-3 gap-y-12 ${r.cols}`}>
+          <ul class={`contents sm:grid sm:grid-cols-1 sm:gap-x-3 sm:gap-y-12 ${r.cols}`}>
             {r.cards.map((p, i) => {
               const Tag = p.href ? 'a' : 'div';
+              const lead = r.start + i === 0;
               return (
-                <li data-reveal data-reveal-delay={i * 0.08}>
-                  <Tag href={p.href} class="fw-card group" aria-label={p.href ? `${p.title}, ${p.tags[0]}` : undefined}>
+                <li class={lead ? 'col-span-2 sm:col-span-1' : undefined} data-reveal data-reveal-delay={i * 0.08}>
+                  <Tag href={p.href} class:list={['fw-card group', lead && 'fw-card--lead']} aria-label={p.href ? `${p.title}, ${p.tags[0]}` : undefined}>
                     <span class:list={['fw-card__media', `fw-card__media--${r.row}`]}>
                       {p.image ? (
                         <Picture
                           src={p.image.src}
                           alt={p.image.alt}
                           widths={[480, 720, 960]}
-                          sizes={r.row === 'top' ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'}
+                          sizes={
+                            r.row === 'top'
+                              ? `(min-width: 1024px) 50vw, ${lead ? '100vw' : '(min-width: 640px) 100vw, 50vw'}`
+                              : '(min-width: 1024px) 33vw, 50vw'
+                          }
                         />
                       ) : (
                         <span class="fw-ph" style={`--tint:${TINTS[(r.start + i) % TINTS.length]}`} aria-hidden="true">
@@ -85,14 +92,14 @@ const rows = [
                         </span>
                       )}
                       {p.href && <span class="fw-card__mark" aria-hidden="true"><Logo badge size={68} /></span>}
-                    </span>
-                    <span class="fw-card__meta">
-                      <span class="fw-card__id">
-                        <span class="fw-card__title">{p.title}</span>
-                        <span class="fw-card__year">{p.year}</span>
-                      </span>
-                      <span class="fw-card__tags">
-                        {p.tags.filter(Boolean).map((t) => <span>{t}</span>)}
+                      <span class="fw-card__meta">
+                        <span class="fw-card__id">
+                          <span class="fw-card__title">{p.title}</span>
+                          <span class="fw-card__year">{p.year}</span>
+                        </span>
+                        <span class="fw-card__tags">
+                          {p.tags.filter(Boolean).map((t) => <span>{t}</span>)}
+                        </span>
                       </span>
                     </span>
                   </Tag>
@@ -199,13 +206,35 @@ const rows = [
     opacity: 1;
   }
 
-  /* Underneath: name and year on the left, tags on the right. */
+  /* The label: a frosted-glass panel resting on the bottom of the picture, so
+     the name and tags read as their own layer instead of blending into the
+     page. Name and year on the left, tags on the right. Without backdrop-filter
+     the panel is simply near-opaque white. */
+  /* Edge to edge: the panel lives inside the picture, so its bottom corners are
+     clipped to the picture's own radius. Light grey glass. */
   .fw-card__meta {
+    position: absolute;
+    /* -1px on three sides: the picture's height is fractional on a phone, and
+       a flush 0 can leave a hairline of the image showing under the panel. The
+       picture's overflow:hidden trims the overshoot. */
+    inset: auto -1px -1px;
+    z-index: 2;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 6px 0;
+    /* One height for every card, whatever it holds. */
+    box-sizing: border-box;
+    height: 96px;
+    padding: 0 23px 1px;
+    background: rgb(226 228 232 / 0.94);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .fw-card__meta {
+      background: rgb(214 217 222 / 0.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      backdrop-filter: blur(18px) saturate(1.5);
+    }
   }
   .fw-card__id {
     display: flex;
@@ -233,21 +262,76 @@ const rows = [
   .fw-card__tags span {
     padding: 8px 12px;
     border-radius: 8px;
-    background: #ececec;
+    background: rgb(10 10 10 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
     font-size: 0.8125rem;
     line-height: 1;
     white-space: nowrap;
     color: var(--color-ink);
   }
 
-  /* On a phone the tags sit under the name instead of squeezing it. */
-  @media (max-width: 479px) {
+  /* Phone: square pictures, 20px apart, as on the Ollyo reference. Declared
+     after the squircle block so the smaller radius wins there too. */
+  @media (max-width: 639px) {
+    .featured-title {
+      font-size: clamp(2.25rem, 10.5vw, 2.75rem);
+    }
+    .fw-card__media {
+      aspect-ratio: 1 / 1;
+    }
+    .fw-card__media--top,
+    .fw-card__media--bottom {
+      --fw-r: 16px;
+    }
+    @supports (corner-shape: squircle) {
+      .fw-card__media--top,
+      .fw-card__media--bottom {
+        --fw-r: 20px;
+      }
+    }
+    /* The same 56px glass on every card. It carries the name and year only: the
+       tags would cover half of a 173px picture. They stay in the link's
+       accessible name. */
     .fw-card__meta {
-      flex-direction: column;
-      gap: 12px;
+      height: 56px;
+      padding: 0 15px 1px;
+    }
+    .fw-card__id {
+      gap: 3px;
+    }
+    .fw-card__title {
+      font-size: 0.9375rem;
+    }
+    .fw-card__year {
+      font-size: 0.6875rem;
     }
     .fw-card__tags {
-      justify-content: flex-start;
+      display: none;
+    }
+
+    /* A smaller hover badge. The size is an inline custom property on the
+       badge, so only !important can beat it. */
+    .fw-card__mark :global(.logo-badge) {
+      --s: 40px !important;
+    }
+    .fw-card:not(.fw-card--lead) .fw-card__mark :global(.logo-badge) {
+      --s: 30px !important;
+    }
+
+    /* The smaller half-width cards: tighter corners and type. */
+    .fw-card:not(.fw-card--lead) .fw-card__media {
+      --fw-r: 12px;
+    }
+    @supports (corner-shape: squircle) {
+      .fw-card:not(.fw-card--lead) .fw-card__media {
+        --fw-r: 14px;
+      }
+    }
+    .fw-card:not(.fw-card--lead) .fw-card__meta {
+      padding-inline: 12px;
+    }
+    .fw-card:not(.fw-card--lead) .fw-card__title {
+      font-size: 0.875rem;
     }
   }
 
