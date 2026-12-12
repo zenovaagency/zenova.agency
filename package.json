@@ -21,6 +21,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^7.2.10",
     "cn": "^0.2.5",
     "gradflow": "^0.2.0",
