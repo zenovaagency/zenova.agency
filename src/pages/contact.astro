@@ -2,22 +2,16 @@
 /**
  * Contact.
  *
- * Left: what happens after you get in touch. Right: the panel
- * with the two ways in — a written brief, or a 30-minute call (a link out to
- * our Calendly page).
- *
+ * The home page's contact section, opening the page: the sentence the visitor
+ * finishes plus the black card. Below it, what happens after they get in touch.
  * The brief is POSTed to /api/contact (api/contact.ts, a Vercel Function that
- * emails it to us through Resend). See islands/ContactForm.tsx.
+ * emails it through Resend). See islands/ContactBuilder.tsx.
  */
 import Base from '../layouts/Base.astro';
 import Nav from '../components/chrome/Nav.astro';
 import Footer from '../components/chrome/Footer.astro';
-import ContactForm from '../islands/ContactForm';
-import Button from '../components/ui/Button.astro';
-import { SITE, SERVICES, SCOPES } from '../data/site';
-import '../styles/contact.css';
-
-const services = SERVICES.map((s) => ({ slug: s.slug, title: s.title }));
+import Contact from '../components/home/Contact.astro';
+import { SCOPES } from '../data/site';
 
 // Scope option id → readable label, for briefs that arrive from a scope card.
 const plans = Object.fromEntries(
@@ -47,69 +41,25 @@ const next = [
   <Nav />
 
   <main id="main">
-    <section class="pb-[var(--section-y)] pt-32 sm:pt-36">
+    <Contact heading="h1" top prefill plans={plans} />
+
+    <section class="pb-[var(--section-y)]" aria-label="What happens next">
       <div class="container-z">
-        <div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
-          <div class="lg:col-span-5 lg:pt-6">
-            <p class="bracket text-ink-soft" data-reveal>Start a project</p>
-            <h1 class="h1 mt-6 text-ink" data-split>
-              Tell us what<br />you&rsquo;re <em class="accent-serif">building.</em>
-            </h1>
-            <p class="mt-6 max-w-md text-[1.0625rem] text-ink-soft" data-reveal>
-              Send a short brief or book a call — whichever is easier. Either way, you talk to the
-              people who would build it.
-            </p>
-
-            <ol class="next mt-12" data-reveal>
-              {
-                next.map((s, i) => (
-                  <li class="next__step">
-                    <span class="next__n tabular-nums" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <p class="font-medium text-ink">{s.title}</p>
-                      <p class="mt-1 text-[0.9375rem] text-ink-muted">{s.body}</p>
-                    </div>
-                  </li>
-                ))
-              }
-            </ol>
-
-            <p class="mt-10 text-[0.9375rem] text-ink-muted" data-reveal>
-              Prefer plain email?
-              <a
-                href={`mailto:${SITE.email}`}
-                class="ml-1 text-ink underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:decoration-ink"
-              >
-                {SITE.email}
-              </a>
-            </p>
-          </div>
-
-          <!-- No data-reveal here: a transform on an ancestor would become the
-               containing block for anything fixed inside the panel. -->
-          <div class="lg:col-span-7">
-            <div class="cp">
-              <div class="cp-panel">
-                <div class="cp-call">
-                  <p class="text-[0.9375rem] text-ink-muted">
-                    Prefer to talk it through? Pick a time for a 30-minute video call. No pitch
-                    deck, no obligation.
-                  </p>
-                  <Button href={SITE.calendlyUrl} variant="secondary" external>Book a 30-min call</Button>
+        <ol class="next border-t border-line pt-10" data-reveal>
+          {
+            next.map((s, i) => (
+              <li class="next__step">
+                <span class="next__n tabular-nums" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <p class="font-medium text-ink">{s.title}</p>
+                  <p class="mt-1 text-[0.9375rem] text-ink-muted">{s.body}</p>
                 </div>
-                <ContactForm
-                  client:load
-                  to={SITE.email}
-                  endpoint={SITE.contactEndpoint}
-                  services={services}
-                  plans={plans}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+              </li>
+            ))
+          }
+        </ol>
       </div>
     </section>
   </main>
@@ -119,26 +69,20 @@ const next = [
 
 <style>
   .next {
-    position: relative;
     display: grid;
-    gap: 26px;
+    gap: 28px;
   }
-  .next::before {
-    content: '';
-    position: absolute;
-    left: 15px;
-    top: 10px;
-    bottom: 10px;
-    width: 1px;
-    background: var(--color-line-strong);
+  @media (min-width: 768px) {
+    .next {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px;
+    }
   }
   .next__step {
-    position: relative;
     display: flex;
-    gap: 18px;
+    gap: 16px;
   }
   .next__n {
-    position: relative;
     display: grid;
     place-items: center;
     width: 31px;

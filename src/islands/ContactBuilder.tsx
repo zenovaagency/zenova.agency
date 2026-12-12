@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BUDGETS, TIMELINES } from '../data/site';
 
 /**
@@ -9,12 +9,16 @@ import { BUDGETS, TIMELINES } from '../data/site';
  *
  * Name, company and email are typed into blanks inside the sentence; everything
  * else is a tap on a chip. The sentence is also what we send: it becomes the
- * `message` of the same payload ContactForm posts to /api/contact (api/contact.ts
+ * `message` of the payload the contact page posts to /api/contact (api/contact.ts
  * emails it through Resend), so nothing server-side changes. Success is shown
  * only once the endpoint confirms it; if the request fails the brief stays on
  * screen with a link that opens it as an email instead.
  *
  * Budget and timing are the visitor's own answers. They are not prices we publish.
+ *
+ * Used on the home page and on /contact. On /contact, `prefill` reads
+ * ?service=<slug> and ?plan=<id> (links from the service pages), so nobody has to
+ * retype what they just clicked.
  */
 
 export interface ServiceOption {
@@ -145,11 +149,17 @@ export default function ContactBuilder({
   to,
   endpoint,
   services,
+  prefill = false,
+  plans = {},
 }: {
   to: string;
   /** Where to POST the brief. Empty falls back to a mailto hand-off. */
   endpoint: string;
   services: ServiceOption[];
+  /** Pre-fill from ?service= and ?plan= in the URL. */
+  prefill?: boolean;
+  /** scope option id → "Growth site (Web Development)" */
+  plans?: Record<string, string>;
 }) {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
@@ -166,6 +176,19 @@ export default function ContactBuilder({
   // instantly; the endpoint drops both.
   const trap = useRef<HTMLInputElement>(null);
   const shownAt = useRef(Date.now());
+
+  // After mount, so the server and first client render match.
+  useEffect(() => {
+    if (!prefill) return;
+    const q = new URLSearchParams(window.location.search);
+    const match = services.find((s) => s.slug === q.get('service'));
+    if (match) setPicked([match.title]);
+    const plan = plans[q.get('plan') ?? ''];
+    if (plan) {
+      setNote(`Scope option: ${plan}`);
+      setNoteOpen(true);
+    }
+  }, [prefill, services, plans]);
 
   const serviceOptions = [...services.map((s) => s.title), NOT_SURE];
 

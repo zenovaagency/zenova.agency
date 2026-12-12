@@ -2,7 +2,7 @@
  * Buttons and text links.
  *
  * Plain classes rather than Tailwind strings, so the Astro <Button> and the
- * React islands (ContactForm) draw from one recipe.
+ * React islands (ContactBuilder) draw from one recipe.
  *
  *   .btn--primary            lime, ink text. A black disc grows out of the
  *                            arrow chip and floods the button.
@@ -34,7 +34,7 @@
  *     same reveal.
  *   - Nothing changes layout size or position on hover, press or loading.
  *
- * React islands: render the same two layers by hand (see ContactForm).
+ * React islands: render the same two layers by hand (see ContactBuilder).
  * ------------------------------------------------------------------ */
 
 @layer components {

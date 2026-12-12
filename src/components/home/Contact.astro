@@ -19,16 +19,32 @@ import '../../styles/contact-section.css';
  * product copy and no prices: this is the agency's door, and budget is the
  * visitor's own answer.
  */
+interface Props {
+  /** Tag for the title. The /contact page passes 'h1'; home keeps 'h2'. */
+  heading?: 'h1' | 'h2';
+  /** Clears the fixed nav, for when this section opens a page. */
+  top?: boolean;
+  /** Reads ?service= and ?plan= from the URL to pre-fill the builder. */
+  prefill?: boolean;
+  /** Scope option id → readable label, for ?plan=. */
+  plans?: Record<string, string>;
+}
+const { heading: Heading = 'h2', top = false, prefill = false, plans = {} } = Astro.props;
+
 const services = SERVICES.map((s) => ({ slug: s.slug, title: s.title }));
 ---
 
-<section id="contact" class="section-y relative" aria-labelledby="contact-title">
+<section
+  id="contact"
+  class:list={['relative', top ? 'contact-top' : 'section-y']}
+  aria-labelledby="contact-title"
+>
   <div class="container-z">
     <div class="flex flex-col items-center text-center">
       <p class="bracket text-ink-soft" data-reveal>Contact</p>
-      <h2 id="contact-title" class="h1 mt-5 text-ink" data-split>
+      <Heading id="contact-title" class="h1 mt-5 text-ink" data-split>
         Tell us what you’re <em class="accent-serif">building.</em>
-      </h2>
+      </Heading>
       <p class="mt-4 max-w-[34rem] text-ink-muted" data-reveal>
         Finish the sentence, or take the card and reach us your own way.
       </p>
@@ -36,7 +52,14 @@ const services = SERVICES.map((s) => ({ slug: s.slug, title: s.title }));
 
     <div class="cs-grid mt-12 lg:mt-16">
       <div class="cs-builder" data-reveal>
-        <ContactBuilder client:visible to={SITE.email} endpoint={SITE.contactEndpoint} services={services} />
+        <ContactBuilder
+          client:visible
+          to={SITE.email}
+          endpoint={SITE.contactEndpoint}
+          services={services}
+          prefill={prefill}
+          plans={plans}
+        />
       </div>
 
       <div class="cs-side">
@@ -85,6 +108,19 @@ const services = SERVICES.map((s) => ({ slug: s.slug, title: s.title }));
     </div>
   </div>
 </section>
+
+<style>
+  /* Opening a page: clear the fixed nav, keep the usual space below. */
+  .contact-top {
+    padding-top: 8rem;
+    padding-bottom: var(--section-y);
+  }
+  @media (min-width: 640px) {
+    .contact-top {
+      padding-top: 9rem;
+    }
+  }
+</style>
 
 <script>
   // Click-to-copy for the address on the card.

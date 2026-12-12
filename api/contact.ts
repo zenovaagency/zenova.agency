@@ -1,5 +1,5 @@
 /**
- * POST /api/contact — receives the project brief from src/islands/ContactForm.tsx
+ * POST /api/contact — receives the project brief from src/islands/ContactBuilder.tsx
  * and emails it to us through Resend.
  *
  * A Vercel Function living beside the static site; Astro does not build or know
