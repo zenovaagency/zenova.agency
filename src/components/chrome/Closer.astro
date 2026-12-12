@@ -1,0 +1,56 @@
+---
+/**
+ * The ending of every inner page: one black band, one line, one button.
+ *
+ * Replaces the prev/next strip and the pinned full-screen CTA. The home page
+ * ends on its own Contact section and does not use this.
+ */
+import Button from '../ui/Button.astro';
+import { CTA, SITE } from '../../data/site';
+---
+
+<section class="closer-wrap" aria-label="Start a project">
+  <div class="container-z">
+    <div class="closer">
+      <h2 class="closer__title">
+        {CTA.title} <em class="accent-serif">{CTA.accent}</em>
+      </h2>
+      <Button href={SITE.calendlyUrl} external icon="calendar" size="lg">Book a call</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .closer-wrap {
+    padding-bottom: var(--section-y);
+  }
+
+  .closer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px 40px;
+    padding: clamp(28px, 5vw, 56px);
+    border-radius: 26px;
+    background: var(--color-ink);
+    color: #ffffff;
+  }
+  @supports (corner-shape: squircle) {
+    .closer {
+      corner-shape: squircle;
+      border-radius: 34px;
+    }
+  }
+
+  .closer__title {
+    max-width: 18ch;
+    font-size: clamp(1.875rem, 1.1rem + 3vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .closer__title :global(em) {
+    color: var(--color-brand);
+  }
+</style>

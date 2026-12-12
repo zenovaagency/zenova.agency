@@ -20,9 +20,8 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/chrome/Nav.astro';
 import Footer from '../../components/chrome/Footer.astro';
 import PageHero from '../../components/chrome/PageHero.astro';
-import Cta from '../../components/chrome/Cta.astro';
+import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
-import TextLink from '../../components/ui/TextLink.astro';
 import Prose from '../../components/ui/Prose.astro';
 import { PAGES, SITE, type PageIntro } from '../../data/site';
 import { published } from '../../lib/blog';
@@ -57,7 +56,7 @@ const intro: PageIntro = {
   headline: title,
   accent: '',
   sub: description,
-  wash: 4,
+  wash: 4, // unused by PageHero; PageIntro still requires it
   title: `${title} | ${SITE.name}`,
   description,
 };
@@ -88,10 +87,11 @@ const intro: PageIntro = {
          decorating a sentence the author wrote. -->
     <PageHero
       intro={intro}
+      size="compact"
       trail={[{ label: 'Blog', href: '/blog' }, { label: title, href: path }]}
     />
 
-    <article class="border-t border-line py-[var(--section-y)]">
+    <article class="section-y border-t border-line">
       <div class="container-z">
         {/* The post's own artwork, when it has one. Eager + high priority
             because it is the first screen's largest element on the way down;
@@ -107,7 +107,7 @@ const intro: PageIntro = {
               height={630}
               fetchpriority="high"
               decoding="async"
-              class="mx-auto mb-14 w-full max-w-[56rem] rounded-[14px] border border-line"
+              class="mx-auto mb-14 w-full max-w-[56rem] rounded-[var(--radius-lg)] border border-line"
             />
           )
         }
@@ -115,14 +115,10 @@ const intro: PageIntro = {
         <Prose class="mx-auto max-w-[42rem]">
           <Content />
         </Prose>
-
-        <div class="mx-auto mt-14 max-w-[42rem] border-t border-line pt-8">
-          <TextLink href="/blog">All posts</TextLink>
-        </div>
       </div>
     </article>
 
-    <Cta />
+    <Closer />
   </main>
 
   <Footer />

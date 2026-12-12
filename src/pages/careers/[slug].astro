@@ -11,8 +11,7 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/chrome/Nav.astro';
 import Footer from '../../components/chrome/Footer.astro';
 import PageHero from '../../components/chrome/PageHero.astro';
-import PageNav from '../../components/chrome/PageNav.astro';
-import Cta from '../../components/chrome/Cta.astro';
+import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
 import Button from '../../components/ui/Button.astro';
 import { CAREERS, SITE, type PageIntro } from '../../data/site';
@@ -23,45 +22,24 @@ export function getStaticPaths() {
   const live = openRoles();
   return live.map((job) => ({
     params: { slug: job.slug },
-    props: {
-      job,
-      siblings: live.map((j) => ({ label: j.title, href: `/careers/${j.slug}` })),
-    },
+    props: { job },
   }));
 }
 
 interface Props {
   job: Job;
-  siblings: { label: string; href: string }[];
 }
 
-const { job, siblings } = Astro.props;
+const { job } = Astro.props;
 const path = `/careers/${job.slug}`;
 const mailto = `mailto:${SITE.careersEmail}?subject=${encodeURIComponent(`${job.title} — application`)}`;
-
-/**
- * Detail pages tint their header band with an `angle` rather than a numbered
- * wash — see the header of PageHero. Every other detail route on the site does
- * this and this one did not, so a role page rendered the identical wash-3 band
- * as /careers directly above it.
- *
- * The other five borrow the angle from a service. A role has none, so it comes
- * off the team instead: two Engineering roles then share a band, which reads as
- * deliberate rather than as two pages that happen to collide.
- */
-const TEAM_ANGLE: Record<string, string> = {
-  Engineering: '135deg',
-  Design: '310deg',
-  Growth: '25deg',
-};
-const angle = TEAM_ANGLE[job.team] ?? '200deg';
 
 const intro: PageIntro = {
   eyebrow: `${job.team} · ${job.type}`,
   headline: `${job.title},`,
   accent: job.location.toLowerCase().includes('remote') ? 'from anywhere.' : `in ${job.location}.`,
   sub: job.summary,
-  wash: 3, // genuinely unused: `angle` below takes precedence in PageHero
+  wash: 3, // unused by PageHero; PageIntro still requires it
   title: `${job.title} — Careers at Zenova | Zenova`,
   description: job.summary,
 };
@@ -92,18 +70,18 @@ const lists = [
   <main id="main">
     <PageHero
       intro={intro}
-      angle={angle}
       trail={[
         { label: 'Careers', href: '/careers' },
         { label: job.title, href: path },
       ]}
     />
 
-    <section class="border-t border-line py-[var(--section-y)]" aria-labelledby="role-title">
+    <section class="section-y border-t border-line" aria-labelledby="role-title">
       <div class="container-z">
         <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
           <div class="lg:col-span-7" data-reveal>
-            <h2 id="role-title" class="h2 text-ink">About the role</h2>
+            <p class="bracket text-ink-soft">The role</p>
+            <h2 id="role-title" class="h1 mt-5 text-ink">About the role</h2>
             <p class="mt-6 text-[1.0625rem] leading-relaxed text-ink-muted">{job.intro}</p>
 
             {
@@ -127,7 +105,7 @@ const lists = [
           </div>
 
           <aside class="lg:col-span-4 lg:col-start-9" data-reveal>
-            <div class="card-tint p-7">
+            <div class="rounded-[var(--radius-lg)] border border-line bg-white p-7">
               <dl class="grid gap-5">
                 <div>
                   <dt class="mono text-ink-faint">Team</dt>
@@ -153,21 +131,17 @@ const lists = [
       </div>
     </section>
 
-    <section
-      class="border-t border-line bg-white py-[var(--section-y)]"
-      aria-labelledby="hiring-title"
-    >
+    <section class="section-y border-t border-line" aria-labelledby="hiring-title">
       <div class="container-z">
-        <h2 id="hiring-title" class="h2 max-w-xl text-ink" data-split>
+        <p class="bracket text-ink-soft" data-reveal>Hiring</p>
+        <h2 id="hiring-title" class="h1 mt-5 max-w-2xl text-ink" data-split>
           {CAREERS.hiringTitle}
         </h2>
 
-        <ol
-          class="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <ol class="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {
             CAREERS.hiring.map((s) => (
-              <li class="bg-white p-7" data-reveal>
+              <li class="border-t border-ink pt-5" data-reveal>
                 <span class="mono text-ink-faint tabular-nums">{s.n}</span>
                 <p class="mt-6 text-[1.1875rem] font-medium tracking-[-0.01em] text-ink">
                   {s.title}
@@ -177,19 +151,10 @@ const lists = [
             ))
           }
         </ol>
-
-        <div class="mt-10 flex flex-wrap items-center gap-3" data-reveal>
-          <Button href={mailto}>Apply for this role</Button>
-          <Button href="/careers" variant="secondary">All open roles</Button>
-        </div>
       </div>
     </section>
 
-    <div class="border-t border-line py-[var(--section-y)]">
-      <PageNav items={siblings} up={{ label: 'Careers', href: '/careers' }} />
-    </div>
-
-    <Cta />
+    <Closer />
   </main>
 
   <Footer />

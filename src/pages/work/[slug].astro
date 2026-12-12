@@ -18,11 +18,11 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/chrome/Nav.astro';
 import Footer from '../../components/chrome/Footer.astro';
-import Cta from '../../components/chrome/Cta.astro';
+import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
 import Motif from '../../components/ui/Motif.astro';
 import Button from '../../components/ui/Button.astro';
-import TextLink from '../../components/ui/TextLink.astro';
+import WorkCard from '../../components/ui/WorkCard.astro';
 import ImageViewer from '../../components/ui/ImageViewer.astro';
 import Picture from '../../components/ui/Picture.astro';
 import Slides from '../../components/ui/Slides.astro';
@@ -85,9 +85,7 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
 
   <main id="main">
     <!-- Hero: what it is, at a glance. -->
-    <section class="relative overflow-hidden pb-14 pt-32 sm:pt-36 lg:pb-20">
-      <div class="case-wash absolute inset-x-0 top-0 -z-10 h-[680px]" style={`--angle:${project.angle ?? service.angle}`} aria-hidden="true"></div>
-
+    <section class="pb-10 pt-32 sm:pt-36 lg:pb-14">
       <div class="container-z">
         <nav aria-label="Breadcrumb" data-reveal>
           <ol class="mono flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -99,10 +97,7 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
           </ol>
         </nav>
 
-        <p class="mono mt-10 flex items-center gap-2.5 text-ink-soft" data-reveal data-reveal-delay="0.05">
-          <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true"></span>
-          {eyebrowOf(project)}
-        </p>
+        <p class="bracket mt-10 text-ink-soft" data-reveal data-reveal-delay="0.05">{eyebrowOf(project)}</p>
 
         <h1 class="case-title mt-6 text-ink" data-split data-split-delay="0.1">{project.title}</h1>
 
@@ -113,22 +108,12 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
             </p>
 
             {/* Our own product: the next step is the product itself, not a
-                project enquiry. Everything else ends on the enquiry. */}
-            <div class="mt-9 flex flex-wrap items-center gap-3">
-              {kind === 'product' && project.url ? (
-                <>
-                  <Button href={project.url} size="lg" arrow="split" external>Explore {project.title}</Button>
-                  <Button href="/products" variant="secondary" size="lg">Product details</Button>
-                </>
-              ) : (
-                <>
-                  <Button href="/contact" size="lg" arrow="split">Start a similar project</Button>
-                  <Button href={`/services/${service.slug}`} variant="secondary" size="lg">
-                    About {service.title.toLowerCase()}
-                  </Button>
-                </>
-              )}
-            </div>
+                project enquiry. Everything else ends on the Closer. */}
+            {kind === 'product' && project.url && (
+              <div class="mt-9">
+                <Button href={project.url} size="lg" arrow="split" external>Explore {project.title}</Button>
+              </div>
+            )}
           </div>
 
           <dl class="case-facts lg:col-span-4 lg:col-start-9" data-reveal data-reveal-delay="0.4">
@@ -208,11 +193,7 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
                 </span>
               </button>
             ) : (
-              <div
-                class="svc-art flex aspect-[16/9] items-center justify-center p-10 text-brand"
-                style={`--angle:${project.angle ?? service.angle}`}
-                aria-hidden="true"
-              >
+              <div class="flex aspect-[16/9] items-center justify-center bg-[#ececec] p-10 text-ink" aria-hidden="true">
                 <Motif kind={project.motif ?? service.motif} />
               </div>
             )
@@ -224,15 +205,16 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
     <!-- Renders only when there are numbers the client has agreed to publish. -->
     {
       project.outcomes.length > 0 && (
-        <section class="border-t border-line bg-white py-[var(--section-y)]" aria-labelledby="outcome-title">
+        <section class="section-y border-t border-line" aria-labelledby="outcome-title">
           <div class="container-z">
-            <h2 id="outcome-title" class="h2 max-w-xl text-ink" data-split>
+            <p class="bracket text-ink-soft">Results</p>
+            <h2 id="outcome-title" class="h1 mt-5 max-w-xl text-ink" data-split>
               What changed.
             </h2>
 
-            <dl class="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            <dl class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {project.outcomes.map((o) => (
-                <div class="bg-white p-7" data-reveal>
+                <div class="rounded-[var(--radius-lg)] border border-line bg-white p-7" data-reveal>
                   <dt class="mono text-ink-faint">{o.label}</dt>
                   <dd class="mt-4 text-[clamp(1.75rem,3vw,2.25rem)] font-medium leading-none tracking-[-0.03em] text-ink tabular-nums">
                     {o.value}
@@ -246,7 +228,7 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
     }
 
     <!-- The write-up, beside a sticky summary of what we did. -->
-    <section class="border-t border-line bg-white py-[var(--section-y)]" aria-labelledby="story-title">
+    <section class="section-y border-t border-line" aria-labelledby="story-title">
       <div class="container-z grid gap-14 lg:grid-cols-12 lg:gap-16">
         <aside class="lg:col-span-4">
           <div class="case-aside" data-reveal>
@@ -284,15 +266,11 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
                 </>
               )
             }
-
-            <TextLink href={`/services/${service.slug}`} class="mt-10">
-              How we approach {service.title.toLowerCase()}
-            </TextLink>
           </div>
         </aside>
 
         <div class="lg:col-span-7 lg:col-start-6">
-          <h2 id="story-title" class="h2 text-ink" data-split>
+          <h2 id="story-title" class="h1 text-ink" data-split>
             The brief <em class="accent-serif">and the build.</em>
           </h2>
 
@@ -300,10 +278,7 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
             {
               project.sections.map((block, i) => (
                 <article class="case-block" data-reveal>
-                  <p class="mono flex items-center gap-3 text-ink-faint">
-                    <span class="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                    <span class="h-px w-8 bg-line-strong" aria-hidden="true" />
-                  </p>
+                  <p class="mono text-ink-faint tabular-nums">{String(i + 1).padStart(2, '0')}</p>
                   <h3 class="h3 mt-4 text-ink">{block.heading}</h3>
                   <p class="mt-4 text-[1.0625rem] leading-relaxed text-ink-muted">{block.body}</p>
                 </article>
@@ -314,54 +289,29 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
       </div>
     </section>
 
-    <!-- Next project: one large card, then the way back to the list. -->
+    <!-- Next project: one card. The way back to the list is the breadcrumb. -->
     {
       next && (
-        <section class="border-t border-line py-[var(--section-y)]" aria-labelledby="next-title">
+        <section class="section-y border-t border-line" aria-labelledby="next-title">
           <div class="container-z">
-            <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-              <h2 id="next-title" class="mono text-ink-faint">Next project</h2>
-              <TextLink href="/work">All work</TextLink>
+            <p class="bracket text-ink-soft" data-reveal>Next project</p>
+            <h2 id="next-title" class="sr-only">Next project</h2>
+            <div class="mt-8 max-w-[38rem]" data-reveal>
+              <WorkCard
+                href={`/work/${next.slug}`}
+                title={next.title}
+                year={next.year}
+                tag={next.client ?? KIND_LABEL[projectKind(next)]}
+                image={next.image ? { src: next.image.src, alt: next.image.alt } : undefined}
+                sizes="(min-width: 640px) 38rem, 100vw"
+              />
             </div>
-
-            <article class="next-card mt-8" data-reveal>
-              <div class="next-card__text">
-                <p class="mono text-ink-faint">{eyebrowOf(next)}</p>
-                <h3 class="next-card__title mt-4 text-ink">
-                  <a href={`/work/${next.slug}`} class="next-card__link">
-                    {next.title}
-                  </a>
-                </h3>
-                <p class="mt-4 max-w-md text-ink-muted">{next.summary}</p>
-                <span class="next-card__go" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </div>
-              <div class="next-card__art" aria-hidden="true">
-                {next.image ? (
-                  <Picture
-                    src={next.image.wide}
-                    alt=""
-                    widths={[640, 960, 1280]}
-                    sizes="(min-width: 1024px) 50vw, 92vw"
-                    loading="lazy"
-                    class="next-card__img"
-                  />
-                ) : (
-                  <div class="svc-art flex h-full items-center justify-center p-10 text-brand" style={`--angle:${next.angle ?? serviceOf(next).angle}`}>
-                    <Motif kind={next.motif ?? serviceOf(next).motif} />
-                  </div>
-                )}
-              </div>
-            </article>
           </div>
         </section>
       )
     }
 
-    <Cta />
+    <Closer />
 
     {(project.image || gallery) && <ImageViewer />}
   </main>
@@ -370,33 +320,11 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
 </Base>
 
 <style>
-  .case-wash {
-    background:
-      radial-gradient(42% 60% at 88% 18%, rgb(204 255 0 / 0.42), transparent 70%),
-      radial-gradient(30% 44% at 100% 70%, rgb(255 174 203 / 0.32), transparent 70%),
-      linear-gradient(var(--angle), #f0f0f0 0%, var(--color-paper) 62%);
-  }
-  .case-wash::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, var(--color-paper) 0%, rgb(246 249 255 / 0) 40%);
-  }
-
-  .svc-art {
-    background: linear-gradient(
-      var(--angle),
-      rgb(110 110 110 / 0.5) 0%,
-      rgb(244 248 255 / 0.9) 55%,
-      rgb(255 224 236 / 0.55) 100%
-    );
-  }
-
   .case-title {
     font-weight: 500;
-    font-size: clamp(3rem, 9vw, 7.5rem);
-    line-height: 0.96;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.75rem, 1rem + 7vw, 6.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
 
   /* --- Facts -------------------------------------------------------- */
@@ -419,13 +347,13 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
   }
   .case-link {
     text-decoration: underline;
-    text-decoration-color: var(--color-sky);
+    text-decoration-color: var(--color-line-strong);
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
     transition: text-decoration-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .case-link:hover {
-    text-decoration-color: var(--color-brand);
+    text-decoration-color: var(--color-ink);
   }
 
   /* --- Showcase ----------------------------------------------------- */
@@ -474,7 +402,7 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
       color 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .case-shot:focus-visible {
-    outline: 2px solid var(--color-brand-text);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
   }
   @media (hover: hover) {
@@ -502,104 +430,12 @@ const zooms = gallery ? await Promise.all(gallery.slides.map((s) => viewerAttrs(
     margin-top: 1px;
     flex-shrink: 0;
     border-radius: 999px;
-    background: #f0f0f0;
-    color: var(--color-brand-text);
+    background: var(--color-brand);
+    color: var(--color-ink);
   }
   .case-block + .case-block {
     padding-top: 3rem;
     border-top: 1px solid var(--color-line);
-  }
-
-  /* --- Next project ------------------------------------------------- */
-  .next-card {
-    position: relative;
-    display: grid;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-xl);
-    background: #ffffff;
-    transition: border-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  /* No position here: the card itself is the context for the stretched link. */
-  .next-card__text {
-    display: flex;
-    flex-direction: column;
-    padding: 30px 28px 32px;
-  }
-  .next-card__title {
-    font-weight: 500;
-    font-size: clamp(2rem, 4.6vw, 3.75rem);
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
-  .next-card__link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-  }
-  .next-card__link:focus-visible {
-    outline: none;
-  }
-  .next-card:focus-within {
-    outline: 2px solid var(--color-brand-text);
-    outline-offset: 3px;
-  }
-  .next-card__go {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    margin-top: 28px;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 999px;
-    color: var(--color-ink);
-    transition:
-      background-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      color 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .next-card__art {
-    overflow: hidden;
-    aspect-ratio: 3 / 2;
-    margin: 0 10px 10px;
-    border-radius: calc(var(--radius-xl) - 10px);
-  }
-  .next-card__img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-  @media (min-width: 1024px) {
-    .next-card {
-      grid-template-columns: 5fr 7fr;
-      align-items: stretch;
-    }
-    .next-card__text {
-      justify-content: flex-end;
-      padding: 44px 40px;
-    }
-    .next-card__art {
-      margin: 10px 10px 10px 0;
-    }
-  }
-  @media (hover: hover) {
-    .next-card:hover {
-      border-color: rgb(10 10 10 / 0.4);
-    }
-    .next-card:hover .next-card__go {
-      background: var(--color-brand-text);
-      border-color: var(--color-brand-text);
-      color: #ffffff;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .next-card__go {
-      transition: none;
-    }
   }
 </style>
 

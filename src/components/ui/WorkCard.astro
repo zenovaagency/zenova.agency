@@ -1,0 +1,162 @@
+---
+/**
+ * One project as a clean rounded picture with a frosted label on its foot:
+ * name and year on the left, the tag on the right. The look of the home page's
+ * Featured Works cards (those keep their own copy of this CSS), for the pages
+ * that list projects: work, service detail, project detail.
+ *
+ * `image` is optional: a project without a picture gets a quiet grey tile
+ * rather than a broken box.
+ */
+import Picture from './Picture.astro';
+import type { AnyImage } from '../../lib/remote-image';
+
+interface Props {
+  href: string;
+  title: string;
+  year: string;
+  /** What kind of entry it is, or its service. Shown on the right of the label. */
+  tag?: string;
+  image?: { src: AnyImage; alt: string };
+  sizes?: string;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+const { href, title, year, tag, image, sizes = '(min-width: 1024px) 50vw, 100vw', loading = 'lazy', class: className = '' } = Astro.props;
+---
+
+<a href={href} class:list={['wc', className]} aria-label={tag ? `${title}, ${tag}` : title}>
+  <span class="wc__media">
+    {
+      image ? (
+        <Picture src={image.src} alt={image.alt} widths={[480, 720, 960, 1280]} sizes={sizes} loading={loading} />
+      ) : (
+        <span class="wc__ph" aria-hidden="true"></span>
+      )
+    }
+    <span class="wc__meta">
+      <span class="wc__id">
+        <span class="wc__title">{title}</span>
+        <span class="wc__year">{year}</span>
+      </span>
+      {tag && <span class="wc__tag">{tag}</span>}
+    </span>
+  </span>
+</a>
+
+<style>
+  .wc {
+    display: block;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .wc:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+    border-radius: 26px;
+  }
+
+  .wc__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 10 / 9;
+    border-radius: 26px;
+    background: #e6e6e6;
+  }
+  @supports (corner-shape: squircle) {
+    .wc__media {
+      corner-shape: squircle;
+      border-radius: 30px;
+    }
+  }
+  .wc__media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 700ms var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .wc:hover .wc__media :global(img) {
+      transform: scale(1.03);
+    }
+  }
+  .wc__ph {
+    position: absolute;
+    inset: 0;
+    background: #ececec;
+  }
+
+  .wc__meta {
+    position: absolute;
+    inset: auto -1px -1px;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 96px;
+    padding: 0 23px 1px;
+    background: rgb(226 228 232 / 0.94);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .wc__meta {
+      background: rgb(214 217 222 / 0.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      backdrop-filter: blur(18px) saturate(1.5);
+    }
+  }
+  .wc__id {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wc__title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .wc__year {
+    font-size: 0.8125rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .wc__tag {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgb(10 10 10 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639px) {
+    .wc__media {
+      border-radius: 16px;
+    }
+    .wc__meta {
+      height: 56px;
+      padding: 0 15px 1px;
+    }
+    .wc__title {
+      font-size: 0.9375rem;
+    }
+    .wc__year {
+      font-size: 0.6875rem;
+    }
+    .wc__tag {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wc__media :global(img) {
+      transition: none;
+    }
+  }
+</style>

@@ -64,15 +64,17 @@ const { class: className = '' } = Astro.props;
   }
 
   .prose-post :global(a) {
-    color: var(--color-brand-text);
+    color: var(--color-ink);
     text-decoration: underline;
+    text-decoration-color: var(--color-ink);
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
     transition: color 0.2s var(--ease-out-expo, ease-out);
   }
 
   .prose-post :global(a:hover) {
-    color: var(--color-ink);
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 3px;
   }
 
   .prose-post :global(strong) {
@@ -119,7 +121,7 @@ const { class: className = '' } = Astro.props;
     font-size: 0.9em;
     padding: 0.15em 0.4em;
     border-radius: 6px;
-    background: var(--color-ink-faint);
+    background: rgb(10 10 10 / 0.07);
     color: var(--color-ink);
   }
 

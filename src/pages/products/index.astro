@@ -11,8 +11,7 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/chrome/Nav.astro';
 import Footer from '../../components/chrome/Footer.astro';
 import PageHero from '../../components/chrome/PageHero.astro';
-import PageNav from '../../components/chrome/PageNav.astro';
-import Cta from '../../components/chrome/Cta.astro';
+import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
 import Accordion from '../../components/ui/Accordion.astro';
 import Button from '../../components/ui/Button.astro';
@@ -52,7 +51,6 @@ const compare = [
       'Code, designs and accounts are yours',
       'Support window after launch, then optional monthly work',
     ],
-    link: { href: '/services', label: 'See the four services' },
   },
   {
     label: 'Our products',
@@ -63,7 +61,6 @@ const compare = [
       'We host, run, support and improve it',
       'Separate from any agency engagement',
     ],
-    link: { href: '#truplexy', label: 'Go to Truplexy' },
   },
 ];
 
@@ -92,19 +89,24 @@ const lessons = [
     <PageHero intro={page} />
 
     <!-- Services vs products, in a business owner's terms. -->
-    <section class="border-t border-line py-[var(--section-y)]" aria-labelledby="diff-title">
+    <section class="section-y border-t border-line" aria-labelledby="diff-title">
       <div class="container-z">
-        <h2 id="diff-title" class="h2 max-w-2xl text-ink" data-split>
+        <p class="bracket text-ink-soft" data-reveal>Two ways in</p>
+        <h2 id="diff-title" class="h1 mt-5 max-w-2xl text-ink" data-split>
           Two ways to <em class="accent-serif">work with us.</em>
         </h2>
 
-        <div class="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-line bg-line md:grid-cols-2">
+        <div class="mt-12 grid gap-4 md:grid-cols-2">
           {
             compare.map((c, i) => (
-              <div class:list={['p-7 sm:p-9', i === 0 ? 'bg-white' : 'bg-[#f0f0f0]']} data-reveal data-reveal-delay={i * 0.06}>
-                <p class="mono text-ink-faint">{c.label}</p>
-                <h3 class="h3 mt-4 text-ink">{c.title}</h3>
-                <ul class="mt-6 space-y-3 text-ink">
+              <div
+                class:list={['rounded-[var(--radius-lg)] p-7 sm:p-9', i === 0 ? 'border border-line bg-white' : 'bg-ink text-white']}
+                data-reveal
+                data-reveal-delay={i * 0.06}
+              >
+                <p class:list={['mono', i === 0 ? 'text-ink-faint' : 'text-white/70']}>{c.label}</p>
+                <h3 class="h3 mt-4">{c.title}</h3>
+                <ul class="mt-6 space-y-3">
                   {c.points.map((pt) => (
                     <li class="flex items-start gap-3">
                       <span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
@@ -112,7 +114,6 @@ const lessons = [
                     </li>
                   ))}
                 </ul>
-                <TextLink href={c.link.href} class="mt-7">{c.link.label}</TextLink>
               </div>
             ))
           }
@@ -122,18 +123,14 @@ const lessons = [
 
     {
       PRODUCTS.map((p, i) => (
-        <section id={p.slug} class="scroll-mt-24 border-t border-line bg-white py-[var(--section-y)]" aria-labelledby={`${p.slug}-title`}>
+        <section id={p.slug} class="section-y scroll-mt-24 border-t border-line" aria-labelledby={`${p.slug}-title`}>
           <div class="container-z">
             <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
               <div class="lg:col-span-5" data-reveal>
-                <p class="mono flex flex-wrap items-center gap-x-3 gap-y-2 text-ink-faint">
-                  <span>{p.category}</span>
-                  <span class="inline-flex items-center gap-2 rounded-full border border-line-strong px-2.5 py-1 text-ink">
-                    <span class="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                    {p.status === 'live' ? 'Live' : p.status === 'beta' ? 'Beta' : 'Waitlist'}
-                  </span>
+                <p class="bracket text-ink-soft">
+                  {p.category} · {p.status === 'live' ? 'Live' : p.status === 'beta' ? 'Beta' : 'Waitlist'}
                 </p>
-                <h2 id={`${p.slug}-title`} class="mt-5 text-[clamp(2.75rem,5vw,4rem)] font-medium leading-none tracking-[-0.03em] text-ink">
+                <h2 id={`${p.slug}-title`} class="mt-5 text-[clamp(2.75rem,5vw,4.5rem)] font-medium leading-none tracking-[-0.045em] text-ink">
                   {p.name}
                 </h2>
                 <p class="mt-5 text-[1.1875rem] text-ink-soft">{p.tagline}</p>
@@ -156,16 +153,16 @@ const lessons = [
               </div>
             </div>
 
-            <dl class="mt-16 grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-line bg-line md:grid-cols-2 lg:mt-20">
-              <div class="bg-paper p-7 sm:p-8" data-reveal>
+            <dl class="mt-16 grid gap-4 md:grid-cols-2 lg:mt-20">
+              <div class="rounded-[var(--radius-lg)] border border-line bg-white p-7 sm:p-8" data-reveal>
                 <dt class="mono text-ink-faint">What it does</dt>
                 <dd class="mt-4 text-ink">{p.whatItDoes}</dd>
               </div>
-              <div class="bg-paper p-7 sm:p-8" data-reveal>
+              <div class="rounded-[var(--radius-lg)] border border-line bg-white p-7 sm:p-8" data-reveal>
                 <dt class="mono text-ink-faint">Who it is for</dt>
                 <dd class="mt-4 text-ink">{p.whoFor}</dd>
               </div>
-              <div class="bg-paper p-7 sm:p-8" data-reveal>
+              <div class="rounded-[var(--radius-lg)] border border-line bg-white p-7 sm:p-8" data-reveal>
                 <dt class="mono text-ink-faint">The problems it addresses</dt>
                 <dd class="mt-4">
                   <ul class="space-y-2.5 text-ink">
@@ -178,7 +175,7 @@ const lessons = [
                   </ul>
                 </dd>
               </div>
-              <div class="bg-paper p-7 sm:p-8" data-reveal>
+              <div class="rounded-[var(--radius-lg)] border border-line bg-white p-7 sm:p-8" data-reveal>
                 <dt class="mono text-ink-faint">Where it works</dt>
                 <dd class="mt-4 space-y-4 text-[0.9375rem] text-ink">
                   <p>
@@ -197,9 +194,8 @@ const lessons = [
               </div>
             </dl>
 
-            <div class="mt-10 flex flex-col gap-4 rounded-[var(--radius-md)] border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7" data-reveal>
-              <p class="text-ink">
-                <span class="mono mr-3 text-ink-faint">Availability</span>
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3" data-reveal>
+              <p class="text-ink-muted">
                 {p.availability} Plans, billing and setup guides live there too.
               </p>
               {p.caseStudy && <TextLink href={p.caseStudy}>How we built {p.name}</TextLink>}
@@ -210,21 +206,16 @@ const lessons = [
     }
 
     <!-- What running a product changes about client work. No outcome claims. -->
-    <section class="border-t border-line py-[var(--section-y)]" aria-labelledby="lessons-title">
+    <section class="section-y border-t border-line" aria-labelledby="lessons-title">
       <div class="container-z">
-        <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 id="lessons-title" class="h2 text-ink lg:col-span-7" data-split>
-            What running our own product <em class="accent-serif">changes for clients.</em>
-          </h2>
-          <p class="text-ink-muted lg:col-span-4 lg:col-start-9" data-reveal>
-            Building software for someone else and keeping your own running are different jobs. Doing
-            both keeps us honest about the second one.
-          </p>
-        </div>
+        <p class="bracket text-ink-soft" data-reveal>Why it matters</p>
+        <h2 id="lessons-title" class="h1 mt-5 max-w-3xl text-ink" data-split>
+          What running our own product <em class="accent-serif">changes for clients.</em>
+        </h2>
         <ol class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {
             lessons.map((l, i) => (
-              <li class="border-t border-line-strong pt-6" data-reveal data-reveal-delay={i * 0.06}>
+              <li class="border-t border-ink pt-5" data-reveal data-reveal-delay={i * 0.06}>
                 <p class="mono text-ink-faint tabular-nums">0{i + 1}</p>
                 <h3 class="mt-4 text-[1.375rem] font-medium tracking-[-0.015em] text-ink">{l.title}</h3>
                 <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted">{l.body}</p>
@@ -235,29 +226,19 @@ const lessons = [
       </div>
     </section>
 
-    <section class="border-t border-line bg-white py-[var(--section-y)]" aria-labelledby="pfaq-title">
+    <section class="section-y border-t border-line" aria-labelledby="pfaq-title">
       <div class="container-z">
-        <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <div class="lg:col-span-4">
-            <h2 id="pfaq-title" class="h2 text-ink" data-split>
-              Product <em class="accent-serif">questions.</em>
-            </h2>
-            <p class="mt-5 text-ink-muted" data-reveal>
-              Questions about hiring us for a project are answered on the home page and each service
-              page.
-            </p>
-            <TextLink href="/#faq" class="mt-5">Agency questions</TextLink>
-          </div>
-          <Accordion items={PRODUCT_FAQS} class="lg:col-span-7 lg:col-start-6" data-reveal />
+        <div class="flex flex-col items-center text-center">
+          <p class="bracket text-ink-soft" data-reveal>FAQ</p>
+          <h2 id="pfaq-title" class="h1 mt-5 text-ink" data-split>
+            Product <em class="accent-serif">questions.</em>
+          </h2>
         </div>
+        <Accordion items={PRODUCT_FAQS} class="mx-auto mt-12 max-w-[52rem] border-t border-line" data-reveal />
       </div>
     </section>
 
-    <div class="border-t border-line py-[var(--section-y)]">
-      <PageNav />
-    </div>
-
-    <Cta />
+    <Closer />
 
     <ImageViewer />
   </main>

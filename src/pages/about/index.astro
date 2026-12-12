@@ -14,11 +14,10 @@ import Base from '../../layouts/Base.astro';
 import Nav from '../../components/chrome/Nav.astro';
 import Footer from '../../components/chrome/Footer.astro';
 import PageHero from '../../components/chrome/PageHero.astro';
-import PageNav from '../../components/chrome/PageNav.astro';
-import Cta from '../../components/chrome/Cta.astro';
+import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
 import TextLink from '../../components/ui/TextLink.astro';
-import { ABOUT, OWNERSHIP, PAGES, SERVICES, VALUES } from '../../data/site';
+import { ABOUT, OWNERSHIP, PAGES, VALUES } from '../../data/site';
 import { breadcrumb } from '../../lib/schema';
 
 const page = PAGES.about;
@@ -32,42 +31,36 @@ const page = PAGES.about;
   <main id="main">
     <PageHero intro={page} />
 
-    <section class="border-t border-line py-[var(--section-y)]" aria-labelledby="lede-title">
+    <section class="section-y border-t border-line" aria-labelledby="lede-title">
       <div class="container-z">
         <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <h2 id="lede-title" class="h2 text-ink lg:col-span-5" data-split>
+          <h2 id="lede-title" class="h1 text-ink lg:col-span-5" data-split>
             One studio,<br /><em class="accent-serif">four disciplines.</em>
           </h2>
-          <div class="lg:col-span-6 lg:col-start-7" data-reveal>
-            <p class="text-[1.0625rem] leading-relaxed text-ink-muted">{ABOUT.lede}</p>
-            <div class="mt-8 flex flex-wrap gap-x-8 gap-y-4">
-              <TextLink href="/services">Every service in detail</TextLink>
-              <TextLink href="/products">Our own products</TextLink>
-            </div>
-          </div>
+          <p class="text-[1.0625rem] leading-relaxed text-ink-muted lg:col-span-6 lg:col-start-7" data-reveal>
+            {ABOUT.lede}
+          </p>
         </div>
       </div>
     </section>
 
     <!-- The story, by chapter heading only. The bodies live on /about/story. -->
-    <section
-      class="border-t border-line bg-white py-[var(--section-y)]"
-      aria-labelledby="story-title"
-    >
+    <section class="section-y border-t border-line" aria-labelledby="story-title">
       <div class="container-z">
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4" data-reveal>
-          <h2 id="story-title" class="h2 text-ink">How the studio got its shape</h2>
+          <div>
+            <p class="bracket text-ink-soft">Story</p>
+            <h2 id="story-title" class="h1 mt-5 text-ink">How the studio got its shape</h2>
+          </div>
           <TextLink href="/about/story">{ABOUT.storyCta}</TextLink>
         </div>
 
-        <ol
-          class="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-line bg-line sm:grid-cols-3"
-        >
+        <ol class="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-8">
           {
             ABOUT.story.map((block) => (
-              <li class="relative bg-white p-7" data-reveal>
+              <li class="relative border-t border-ink pt-5" data-reveal>
                 <span class="mono text-ink-faint tabular-nums">{block.n}</span>
-                <p class="mt-6 text-[1.1875rem] font-medium tracking-[-0.01em] text-ink">
+                <p class="mt-6 text-[1.25rem] font-medium tracking-[-0.015em] text-ink">
                   <a href="/about/story" class="after:absolute after:inset-0">
                     {block.heading}
                   </a>
@@ -79,25 +72,21 @@ const page = PAGES.about;
       </div>
     </section>
 
-    <section class="border-t border-line py-[var(--section-y)]" aria-labelledby="values-title">
+    <section class="section-y border-t border-line" aria-labelledby="values-title">
       <div class="container-z">
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4" data-reveal>
-          <h2 id="values-title" class="h2 text-ink">{ABOUT.valuesTitle}</h2>
+          <div>
+            <p class="bracket text-ink-soft">Values</p>
+            <h2 id="values-title" class="h1 mt-5 text-ink">{ABOUT.valuesTitle}</h2>
+          </div>
           <TextLink href="/about/values">{ABOUT.valuesCta}</TextLink>
         </div>
 
-        <ul class="mt-14 grid gap-6 sm:grid-cols-3">
+        <ul class="mt-12 grid gap-4 sm:grid-cols-3">
           {
-            VALUES.map((v, i) => (
-              <li class="card-tint p-7" data-reveal>
-                <span
-                  class="block h-1 w-10 rounded-full bg-gradient-to-r from-brand to-blush"
-                  style={`opacity:${1 - i * 0.2}`}
-                  aria-hidden="true"
-                />
-                <p class="mt-6 text-[1.1875rem] font-medium tracking-[-0.01em] text-ink">
-                  {v.title}
-                </p>
+            VALUES.map((v) => (
+              <li class="rounded-[var(--radius-lg)] border border-line bg-white p-7" data-reveal>
+                <p class="text-[1.25rem] font-medium tracking-[-0.015em] text-ink">{v.title}</p>
                 <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-muted">{v.blurb}</p>
               </li>
             ))
@@ -106,32 +95,16 @@ const page = PAGES.about;
       </div>
     </section>
 
-    <section class="border-t border-line bg-white py-[var(--section-y)]">
-      <div class="container-z">
-        <div class="grid gap-8 lg:grid-cols-12 lg:items-center" data-reveal>
-          <h2 class="h2 max-w-lg text-ink lg:col-span-6">
-            {OWNERSHIP.title} <em class="accent-serif">{OWNERSHIP.accent}</em>.
-          </h2>
-          <p class="text-ink-muted lg:col-span-5 lg:col-start-8">{OWNERSHIP.body}</p>
-        </div>
-
-        <ul class="mt-14 flex flex-wrap gap-x-8 gap-y-3" data-reveal>
-          {
-            SERVICES.map((s) => (
-              <li>
-                <TextLink href={`/services/${s.slug}`}>{s.title}</TextLink>
-              </li>
-            ))
-          }
-        </ul>
+    <section class="section-y border-t border-line">
+      <div class="container-z grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-16" data-reveal>
+        <h2 class="h1 lg:col-span-6">
+          {OWNERSHIP.title} <em class="accent-serif">{OWNERSHIP.accent}</em>.
+        </h2>
+        <p class="text-ink-muted lg:col-span-5 lg:col-start-8">{OWNERSHIP.body}</p>
       </div>
     </section>
 
-    <div class="border-t border-line py-[var(--section-y)]">
-      <PageNav />
-    </div>
-
-    <Cta />
+    <Closer />
   </main>
 
   <Footer />

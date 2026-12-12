@@ -2,8 +2,7 @@
 /**
  * Contact.
  *
- * Left: what happens after you get in touch, and the terms that matter
- * before you do (how pricing is agreed, ownership, response time). Right: the panel
+ * Left: what happens after you get in touch. Right: the panel
  * with the two ways in — a written brief, or a 30-minute call (a link out to
  * our Calendly page).
  *
@@ -39,12 +38,6 @@ const next = [
     body: 'Scope, phases, a price for each and a timeline. Nothing starts until you approve it.',
   },
 ];
-
-const terms = [
-  ['Fixed price per phase', 'No hourly billing.'],
-  ['Yours from day one', 'Code, designs, domain and accounts.'],
-  ['30–90 days of support', 'Included after launch, by scope.'],
-];
 ---
 
 <Base
@@ -54,16 +47,11 @@ const terms = [
   <Nav />
 
   <main id="main">
-    <section class="relative overflow-hidden pb-[var(--section-y)] pt-32 sm:pt-36">
-      <div class="contact-wash absolute inset-x-0 top-0 -z-10 h-[620px]" aria-hidden="true"></div>
-
+    <section class="pb-[var(--section-y)] pt-32 sm:pt-36">
       <div class="container-z">
         <div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div class="lg:col-span-5 lg:pt-6">
-            <p class="mono flex items-center gap-2.5 text-ink-soft" data-reveal>
-              <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true"></span>
-              Start a project
-            </p>
+            <p class="bracket text-ink-soft" data-reveal>Start a project</p>
             <h1 class="h1 mt-6 text-ink" data-split>
               Tell us what<br />you&rsquo;re <em class="accent-serif">building.</em>
             </h1>
@@ -88,22 +76,11 @@ const terms = [
               }
             </ol>
 
-            <dl class="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3" data-reveal>
-              {
-                terms.map(([t, d]) => (
-                  <div class="bg-white p-5">
-                    <dt class="text-[0.9375rem] font-medium text-ink">{t}</dt>
-                    <dd class="mt-1 text-[0.8125rem] text-ink-muted">{d}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-
             <p class="mt-10 text-[0.9375rem] text-ink-muted" data-reveal>
               Prefer plain email?
               <a
                 href={`mailto:${SITE.email}`}
-                class="ml-1 text-brand-text underline decoration-sky decoration-1 underline-offset-4 transition-colors hover:decoration-brand"
+                class="ml-1 text-ink underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:decoration-ink"
               >
                 {SITE.email}
               </a>
@@ -141,13 +118,6 @@ const terms = [
 </Base>
 
 <style>
-  .contact-wash {
-    background:
-      radial-gradient(48% 70% at 82% 0%, #e8ff8a 0%, rgb(110 110 110 / 0) 66%),
-      radial-gradient(34% 56% at 98% 40%, #ececec 0%, rgb(255 224 236 / 0) 70%),
-      linear-gradient(180deg, #f0f0f0 0%, rgb(246 249 255 / 0) 100%);
-  }
-
   .next {
     position: relative;
     display: grid;
@@ -160,7 +130,7 @@ const terms = [
     top: 10px;
     bottom: 10px;
     width: 1px;
-    background: linear-gradient(var(--color-brand), var(--color-line-strong));
+    background: var(--color-line-strong);
   }
   .next__step {
     position: relative;
@@ -174,10 +144,9 @@ const terms = [
     width: 31px;
     height: 31px;
     flex-shrink: 0;
-    border: 1px solid var(--color-brand);
     border-radius: 999px;
-    background: #ffffff;
-    color: var(--color-brand-text);
+    background: var(--color-ink);
+    color: var(--color-brand);
     font-size: 0.8125rem;
     font-weight: 500;
   }
