@@ -32,13 +32,12 @@ interface Props {
    */
   noindex?: boolean;
   /**
-   * The Z-mark portal on the first page of a session. Off for pages a script
-   * screenshots in a fresh browser (the dev OG card), where it would always
-   * play and end up in the capture.
+   * The Z-mark portal (components/chrome/Preloader.astro). Opt-in: only the
+   * home page sets it, and there it plays on every load, refreshes included.
    */
   preloader?: boolean;
 }
-const { title = SITE.title, description = SITE.description, preloader = true } = Astro.props;
+const { title = SITE.title, description = SITE.description, preloader = false } = Astro.props;
 // No trailing slash, matching internal links, the sitemap and vercel.json.
 // Stripped explicitly because the directory build format hands prerendered
 // pages a pathname ending in "/", which made every canonical disagree with
@@ -84,7 +83,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en" data-no-preloader={preloader ? undefined : ''}>
+<html lang="en" data-intro={preloader ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -152,11 +151,11 @@ const jsonLd = {
     <!-- Marks that JS is live, so the reveal system can hide elements it is
          able to bring back. Without this a failed script leaves a blank page.
 
-         Then decides, before first paint, whether the preloader plays: the
-         first page of a tab's session only, never under reduced motion, data
-         saver or 2g. sessionStorage rather than a cookie, because the privacy
-         page promises no cookies. The flag is set as it starts, so leaving
-         mid-intro does not earn a second one. The timeout is a failsafe for a
+         Then decides, before first paint, whether the preloader plays: on
+         every load of a page that opts in (data-intro, the home page only),
+         never under reduced motion, data saver or 2g. When it plays, a reload
+         starts at the top rather than at the old scroll position, so the
+         portal always opens onto the hero. The timeout is a failsafe for a
          controller that never loads: the page is never stuck behind the
          overlay. See components/chrome/Preloader.astro and lib/preloader.ts. -->
     <script is:inline>
@@ -167,12 +166,11 @@ const jsonLd = {
           var c = navigator.connection || {};
           var et = c.effectiveType || '';
           if (
-            !d.hasAttribute('data-no-preloader') &&
-            !sessionStorage.getItem('zenova:intro') &&
+            d.hasAttribute('data-intro') &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches &&
             !(c.saveData === true || et === '2g' || et === 'slow-2g')
           ) {
-            sessionStorage.setItem('zenova:intro', '1');
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
             d.setAttribute('data-preloader', 'active');
             window.__zenovaPreloaderFailsafe = setTimeout(function () {
               if (!d.hasAttribute('data-preloader')) return;

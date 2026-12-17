@@ -1,6 +1,6 @@
 ---
 /**
- * The preloader: the "Z-mark portal". First page of a session only.
+ * The preloader: the "Z-mark portal". Home page only, on every load.
  *
  *   load    An ink screen. The Z-mark traces its outline in lime and fills
  *           with a faint lime tide while a counter runs 000 to 100. Progress
@@ -21,7 +21,7 @@
  *
  * Whether it plays is decided before first paint by the inline head script in
  * Base.astro, which sets <html data-preloader="active">. Without that
- * attribute (no JS, reduced motion, data saver, a later page of the session)
+ * attribute (no JS, reduced motion, data saver, any page but home)
  * this markup is display:none and the script below removes it. The hand-off to
  * the rest of the page is in lib/preloader.ts.
  */
