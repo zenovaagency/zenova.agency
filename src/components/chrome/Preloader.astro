@@ -260,6 +260,8 @@ const origin = `transform-origin:${LOGO_CORE.x}px ${LOGO_CORE.y}px`;
   const MAX_TOTAL = 4000; // done by here, ready or not
   const HOLD = 160; // a beat on 100 before the exit
   const OPEN_AT = 760; // into the exit, when the page fills most of the screen
+  const ZOOM_DELAY = 220; // the lime flash, before the window starts to open
+  const ZOOM_MS = 1250;
   const TAU = 110; // how quickly the counter follows its target
   const MIN_RATE = 1 / 900; // and the slowest it may crawl, per ms
   // Past this the run has gone wrong (or the tab is in the background, where
@@ -303,9 +305,16 @@ const origin = `transform-origin:${LOGO_CORE.x}px ${LOGO_CORE.y}px`;
 
     clearTimeout(window.__zenovaPreloaderFailsafe);
     const begin = performance.now();
-    const safety = window.setTimeout(finish, Math.max(MAX_TOTAL, begin + MIN_SHOWN) + GRACE - begin);
+    let safety = window.setTimeout(finish, Math.max(MAX_TOTAL, begin + MIN_SHOWN) + GRACE - begin);
+    // The exit re-arms it to cover its own length, so an exit that starts
+    // late (a background tab brought forward just before the deadline) is
+    // never cut off mid-zoom.
+    const rearm = (ms: number) => {
+      clearTimeout(safety);
+      safety = window.setTimeout(finish, ms);
+    };
 
-    guard(run)(root, finish, guard);
+    guard(run)(root, finish, guard, rearm);
   }
 
   /** The hero image (the page's LCP), or nothing to wait for. */
@@ -327,6 +336,7 @@ const origin = `transform-origin:${LOGO_CORE.x}px ${LOGO_CORE.y}px`;
     root: HTMLElement,
     finish: () => void,
     guard: <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => void,
+    rearm: (ms: number) => void,
   ) {
     const portal = root.querySelector<HTMLElement>('[data-pl-portal]')!;
     const zoomer = root.querySelector<SVGGElement>('[data-pl-zoom]')!;
@@ -392,6 +402,7 @@ const origin = `transform-origin:${LOGO_CORE.x}px ${LOGO_CORE.y}px`;
 
     const exit = guard(() => {
       if (html.dataset.preloader !== 'active') return finish();
+      rearm(ZOOM_DELAY + ZOOM_MS + 1500);
 
       // Measured before anything moves: the scale at which the circle round
       // the mark's core holds the farthest corner of the screen. The core is
@@ -444,7 +455,7 @@ const origin = `transform-origin:${LOGO_CORE.x}px ${LOGO_CORE.y}px`;
           { opacity: 1, offset: 0.84 },
           { transform: `scale(${scale})`, opacity: 0 },
         ],
-        { duration: 1250, delay: 220, easing: EASE_PORTAL, fill: 'forwards' },
+        { duration: ZOOM_MS, delay: ZOOM_DELAY, easing: EASE_PORTAL, fill: 'forwards' },
       );
       zoom.finished.then(finish, finish);
 
