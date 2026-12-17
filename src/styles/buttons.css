@@ -287,6 +287,25 @@
     --press: 0.97;
   }
 
+  /* --- Send (paper plane) ------------------------------------------ *
+   * The plane points up and to the right, so it flies along that same 45°
+   * line: in from the lower left, a short drift, then away to the upper
+   * right, and round again for as long as the button is hovered or focused.
+   * It stays inside the chip (overflow: hidden) and fades at both ends, so
+   * it never pops. Rest is the plane sitting still in the base layer.
+   * ---------------------------------------------------------------- */
+  .btn--send .btn__layer--fill .btn__chip > svg {
+    transform: translate(-20px, 20px);
+  }
+  .btn--send:focus-visible:not(:disabled):not([aria-disabled='true']):not([data-loading]) .btn__layer--fill .btn__chip > svg {
+    animation: btn-fly 1600ms linear infinite;
+  }
+  @media (hover: hover) {
+    .btn--send:hover:not(:disabled):not([aria-disabled='true']):not([data-loading]) .btn__layer--fill .btn__chip > svg {
+      animation: btn-fly 1600ms linear infinite;
+    }
+  }
+
   /* --- Focus ------------------------------------------------------ *
    * Restyled, never removed. The radius is restated because the global
    * :focus-visible rule rounds to 4px, which would reshape the button.
@@ -409,9 +428,38 @@
   }
 }
 
+/* One pass of the paper plane along its 45° heading: x and y always move by
+   equal and opposite amounts. Each segment sets the easing for the one after
+   it: settle in, drift, then accelerate away. */
+@keyframes btn-fly {
+  0% {
+    transform: translate(-20px, 20px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  40% {
+    transform: translate(0, 0);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  64% {
+    transform: translate(3px, -3px);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(22px, -22px);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn:active {
     --press: 1;
+  }
+  /* No looping flight: the plane just sits, as the arrow would. */
+  .btn--send .btn__chip > svg {
+    animation: none !important;
   }
   /* The global rule stops all animation; a slowed spin keeps the loading
      state legible without fast motion. */

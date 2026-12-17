@@ -37,9 +37,10 @@ function BtnLayers({ children }: { children: string }) {
     <>
       <span className="btn__label">{children}</span>
       <span className="btn__chip" aria-hidden="true">
+        {/* Paper plane: this is the send button, so it says so. */}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
           <path
-            d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5"
+            d="m22 2-7 20-4-9-9-4Z M22 2 11 13"
             stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
@@ -474,7 +475,7 @@ export default function ContactBuilder({
       <div className="cs-actions">
         <button
           type="submit"
-          className="btn btn--primary btn--chip"
+          className="btn btn--primary btn--chip btn--send"
           data-loading={status === 'sending' ? '' : undefined}
           aria-busy={status === 'sending' || undefined}
           disabled={status === 'sending'}
