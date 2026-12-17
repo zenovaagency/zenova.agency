@@ -321,13 +321,23 @@ html.lenis body {
   }
 }
 
-/* SplitType line masking. The padding/margin pair keeps descenders from
-   being clipped by the overflow that creates the mask. */
+/* SplitType line masking. The padding/margin pairs keep the glyphs from being
+   clipped by the overflow that creates the mask: the bottom pair for
+   descenders, the side pair for letters that hang past the line's advance
+   width. Headlines set with negative letter-spacing (-0.04em to -0.065em)
+   shrink to a box that ends before the last letter's ink does, and italic
+   serif accents overhang as well. Each pair nets to zero, so layout, line
+   breaks and centring are unchanged. SplitType gives each line width: 100%,
+   so content-box keeps that width for the text and adds the padding outside
+   it; with border-box the padding would eat into the line and re-wrap it. */
 .split-line {
   display: block;
+  box-sizing: content-box;
   overflow: hidden;
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
 }
 
 .split-inner {
