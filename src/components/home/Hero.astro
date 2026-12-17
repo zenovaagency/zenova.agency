@@ -237,6 +237,15 @@ const fallbackSrc = landWebp.srcSet.values.find((v) => v.transform.width === 192
     opacity: 1;
   }
 
+  /* Behind the preloader the scene waits a touch closer, then settles back as
+     the Z-mark window opens onto it: depth against the portal's zoom. */
+  .hero-media {
+    transition: transform 1700ms cubic-bezier(0.25, 1, 0.5, 1) 160ms;
+  }
+  :global(html[data-preloader='active']) .hero-media {
+    transform: scale(1.12);
+  }
+
   /* A faint light lift behind the copy only, so ink stays crisp where a line
      crosses the bright edge of a cloud. Not an overlay on the scene. */
   .hero-veil {
@@ -352,6 +361,12 @@ const fallbackSrc = landWebp.srcSet.values.find((v) => v.transform.width === 192
   .hero-in {
     animation: hero-in 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: var(--d, 0ms);
+  }
+  /* Held on its first frame while the preloader covers the page. A paused
+     animation does not count down its delay either, so the stagger plays
+     whole once the portal starts to open. */
+  :global(html[data-preloader='active']) .hero-in {
+    animation-play-state: paused;
   }
   @keyframes hero-in {
     from {

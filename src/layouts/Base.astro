@@ -6,6 +6,7 @@ import '../styles/buttons.css';
 import '../styles/visuals.css';
 import Analytics from '@vercel/analytics/astro';
 import JsonLd from '../components/chrome/JsonLd.astro';
+import Preloader from '../components/chrome/Preloader.astro';
 import { SITE } from '../data/site';
 import { ORG } from '../lib/schema';
 
@@ -30,8 +31,14 @@ interface Props {
    * 404 page and dev-only previews.
    */
   noindex?: boolean;
+  /**
+   * The Z-mark portal on the first page of a session. Off for pages a script
+   * screenshots in a fresh browser (the dev OG card), where it would always
+   * play and end up in the capture.
+   */
+  preloader?: boolean;
 }
-const { title = SITE.title, description = SITE.description } = Astro.props;
+const { title = SITE.title, description = SITE.description, preloader = true } = Astro.props;
 // No trailing slash, matching internal links, the sitemap and vercel.json.
 // Stripped explicitly because the directory build format hands prerendered
 // pages a pathname ending in "/", which made every canonical disagree with
@@ -77,7 +84,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-no-preloader={preloader ? undefined : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -143,15 +150,47 @@ const jsonLd = {
     <slot name="head" />
 
     <!-- Marks that JS is live, so the reveal system can hide elements it is
-         able to bring back. Without this a failed script leaves a blank page. -->
+         able to bring back. Without this a failed script leaves a blank page.
+
+         Then decides, before first paint, whether the preloader plays: the
+         first page of a tab's session only, never under reduced motion, data
+         saver or 2g. sessionStorage rather than a cookie, because the privacy
+         page promises no cookies. The flag is set as it starts, so leaving
+         mid-intro does not earn a second one. The timeout is a failsafe for a
+         controller that never loads: the page is never stuck behind the
+         overlay. See components/chrome/Preloader.astro and lib/preloader.ts. -->
     <script is:inline>
-      document.documentElement.classList.add('js');
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var c = navigator.connection || {};
+          var et = c.effectiveType || '';
+          if (
+            !d.hasAttribute('data-no-preloader') &&
+            !sessionStorage.getItem('zenova:intro') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !(c.saveData === true || et === '2g' || et === 'slow-2g')
+          ) {
+            sessionStorage.setItem('zenova:intro', '1');
+            d.setAttribute('data-preloader', 'active');
+            window.__zenovaPreloaderFailsafe = setTimeout(function () {
+              if (!d.hasAttribute('data-preloader')) return;
+              d.removeAttribute('data-preloader');
+              dispatchEvent(new Event('zenova:preloader-reveal'));
+              dispatchEvent(new Event('zenova:preloader-done'));
+            }, 8000);
+          }
+        } catch (e) {}
+      })();
     </script>
     <script id="vtag-ai-js" async src="https://r2.leadsy.ai/tag.js" data-pid="L568mztbmX5DXtnu" data-version="062024"></script>
     <Analytics />
   </head>
 
   <body class="antialiased">
+    {preloader && <Preloader />}
+
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10000] focus:rounded-[10px] focus:bg-white focus:px-5 focus:py-3 focus:text-ink focus:shadow-lg"
@@ -167,14 +206,18 @@ const jsonLd = {
       import { motion } from '../lib/scroll';
       import { initReveals } from '../lib/reveal';
       import { initInView } from '../lib/inview';
+      import { whenRevealed } from '../lib/preloader';
 
       // Cheap, and wanted before the first scroll, so it runs immediately
       // rather than waiting for the idle boot below.
       initInView();
 
-      // Boot after first paint so GSAP never blocks the initial render.
+      // Boot after first paint so GSAP never blocks the initial render. The
+      // reveals also wait for the preloader to open, so the first screen's
+      // entrances play where they can be seen rather than behind it.
       const boot = async () => {
         await motion();
+        await whenRevealed();
         await initReveals();
       };
 

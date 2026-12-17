@@ -184,6 +184,15 @@ const more = [
   #nav.is-hidden .island {
     pointer-events: none;
   }
+  /* Tucked away while the preloader covers the page; drops in once the
+     Z-mark window has opened most of the way. */
+  :global(html[data-preloader='active']) #nav {
+    transform: translateY(calc(-100% - 24px));
+    opacity: 0;
+  }
+  :global(html[data-preloader]) #nav {
+    transition-delay: 520ms;
+  }
   #nav.is-scrolled .island:not([data-open='true']) {
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.08),

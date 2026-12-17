@@ -1,0 +1,457 @@
+---
+/**
+ * The preloader: the "Z-mark portal". First page of a session only.
+ *
+ *   load    An ink screen. The Z-mark traces its outline in lime and fills
+ *           with a faint lime tide while a counter runs 000 to 100. Progress
+ *           follows real work (fonts, the hero image, window load), with a
+ *           floor so the drawing always reads and a cap so it never stalls.
+ *   exit    The Z floods lime, fades into a window onto the page, and the
+ *           window zooms about the mark's core until the page fills the
+ *           screen. The page's own entrances (the hero copy, the nav, GSAP
+ *           reveals on inner pages) start as it opens.
+ *
+ * How it is built: the ink is the "veil", one SVG path of a huge rectangle
+ * with the mark cut out of it (fill-rule evenodd), so the Z is a real hole.
+ * The mark's own paths plug that hole while loading. All of it is one group
+ * in one SVG, and the zoom is a transform on that group, so the browser
+ * redraws the vector at every frame and the window's edges stay sharp at any
+ * scale. (Scaling an HTML wrapper instead runs on the compositor, which
+ * stretches a snapshot taken at scale 1: by 70x the edges smear into steps.)
+ *
+ * Whether it plays is decided before first paint by the inline head script in
+ * Base.astro, which sets <html data-preloader="active">. Without that
+ * attribute (no JS, reduced motion, data saver, a later page of the session)
+ * this markup is display:none and the script below removes it. The hand-off to
+ * the rest of the page is in lib/preloader.ts.
+ */
+import { LOGO_CORE, LOGO_H, LOGO_MARK, LOGO_VIEWBOX, LOGO_W } from '../../lib/brand';
+import { SITE } from '../../data/site';
+
+// ±40000 units around the mark: far past any screen at any mark size.
+const VEIL = `M-40000 -40000H${LOGO_W + 40000}V${LOGO_H + 40000}H-40000Z${LOGO_MARK}`;
+// In viewBox units: transform-box is the view box (see .pl-zoom).
+const origin = `transform-origin:${LOGO_CORE.x}px ${LOGO_CORE.y}px`;
+---
+
+<div class="pl" data-preloader-root data-lenis-prevent aria-hidden="true">
+  <div class="pl-portal" data-pl-portal>
+    <svg viewBox={LOGO_VIEWBOX} focusable="false">
+      <defs>
+        <!-- One copy of the mark, drawn four times below. pathLength lets the
+             trace's dash run 0 to 1 whatever the path's real length. -->
+        <path id="pl-z" d={LOGO_MARK} pathLength="1"></path>
+        <clipPath id="pl-tide-clip">
+          <rect data-pl-tide x="-20" y={LOGO_H} width={LOGO_W + 40} height={LOGO_H + 40}></rect>
+        </clipPath>
+      </defs>
+      <g class="pl-zoom" data-pl-zoom style={origin}>
+        <path class="pl-veil" d={VEIL} fill-rule="evenodd"></path>
+        <g data-pl-mark>
+          <!-- The plug carries an ink stroke so it overlaps the hole's
+               anti-aliased edge: no hairline of the page shows round the Z. -->
+          <use class="pl-plug" href="#pl-z"></use>
+          <use class="pl-tide" data-pl-liquid href="#pl-z" clip-path="url(#pl-tide-clip)"></use>
+          <g class="pl-trace" data-pl-trace>
+            <use class="pl-track" href="#pl-z"></use>
+            <use class="pl-line" data-pl-line href="#pl-z"></use>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="pl-meta">
+    <div class="pl-row">
+      <span class="pl-label" data-pl-out="up">Zenova</span>
+      <span class="pl-label pl-status" data-pl-out="up"><span class="pl-dot"></span>Loading</span>
+    </div>
+    <div class="pl-row pl-row--end">
+      <span class="pl-count" data-pl-out="down"><span data-pl-count>000</span><span class="pl-pct">%</span></span>
+      <span class="pl-strap" data-pl-out="down">{SITE.strapline}.</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Off unless the head script chose to play it. */
+  .pl {
+    display: none;
+  }
+
+  /* While it plays the page cannot scroll. The gutter stays reserved, so the
+     page does not jump sideways when the scrollbar comes back. The canvas
+     goes ink so that reserved strip (classic scrollbars only) matches the
+     overlay, and back to paper ("open") once the page fills most of the
+     screen, ahead of the scrollbar's return. */
+  :global(html[data-preloader]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  :global(html[data-preloader='active']),
+  :global(html[data-preloader='reveal']) {
+    background: var(--color-ink);
+  }
+
+  :global(html[data-preloader]) .pl {
+    display: block;
+    position: fixed;
+    inset: 0;
+    /* Over the page and the nav, under the grain (9999) and the skip link. */
+    z-index: 9998;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* --- The portal ------------------------------------------------------ */
+  .pl-portal {
+    --pl-h: clamp(132px, 24vmin, 216px);
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: var(--pl-h);
+    width: calc(var(--pl-h) * 0.72303);
+  }
+  .pl-portal svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: visible;
+  }
+
+  .pl-zoom {
+    transform-box: view-box;
+  }
+
+  .pl-veil,
+  .pl-plug {
+    fill: var(--color-ink);
+  }
+  .pl-plug {
+    stroke: var(--color-ink);
+    stroke-width: 6;
+  }
+  .pl-tide {
+    fill: var(--color-brand);
+    opacity: 0.14;
+  }
+  .pl-track,
+  .pl-line {
+    fill: none;
+    stroke-width: 9;
+    stroke-linejoin: round;
+  }
+  .pl-track {
+    stroke: rgb(255 255 255 / 0.12);
+  }
+  .pl-line {
+    stroke: var(--color-brand);
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  .pl-trace {
+    animation: pl-in 700ms var(--ease-out-expo) both;
+  }
+
+  /* --- Words ------------------------------------------------------------ */
+  .pl-meta {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(20px, 3.4vw, 48px);
+    color: #fff;
+    pointer-events: none;
+    animation: pl-in 700ms var(--ease-out-expo) 120ms both;
+  }
+  .pl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .pl-row--end {
+    align-items: flex-end;
+  }
+
+  .pl-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.72);
+  }
+  .pl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    letter-spacing: 0.16em;
+  }
+  .pl-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-brand);
+    animation: pl-pulse 900ms ease-in-out infinite alternate;
+  }
+
+  .pl-count {
+    display: inline-flex;
+    align-items: flex-start;
+    font-size: clamp(4.25rem, 12vw, 10.5rem);
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pl-pct {
+    margin-left: 0.14em;
+    font-size: 0.26em;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--color-brand);
+  }
+
+  .pl-strap {
+    max-width: 9em;
+    padding-bottom: 0.1em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.0625rem, 2.1vw, 2rem);
+    line-height: 1.1;
+    text-align: right;
+    text-wrap: balance;
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  @keyframes pl-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pl-pulse {
+    from {
+      opacity: 0.35;
+    }
+  }
+</style>
+
+<script>
+  import { LOGO_CORE, LOGO_H, LOGO_W } from '../../lib/brand';
+  import { DONE, REVEAL } from '../../lib/preloader';
+
+  declare global {
+    interface Window {
+      /** The head script's failsafe (Base.astro). This controller replaces it. */
+      __zenovaPreloaderFailsafe?: number;
+    }
+  }
+
+  // Timing, in ms since navigation start (performance.now()), so a script that
+  // starts late on a slow network does not stretch the total.
+  const MIN_TOTAL = 1600; // never done before this
+  const MIN_SHOWN = 1100; // and never shown for less than this
+  const MAX_TOTAL = 4000; // done by here, ready or not
+  const HOLD = 160; // a beat on 100 before the exit
+  const OPEN_AT = 760; // into the exit, when the page fills most of the screen
+  const TAU = 110; // how quickly the counter follows its target
+  const MIN_RATE = 1 / 900; // and the slowest it may crawl, per ms
+  // Past this the run has gone wrong (or the tab is in the background, where
+  // rAF does not run): drop the overlay and show the page.
+  const GRACE = 4000;
+
+  const EASE_IN = 'cubic-bezier(0.5, 0, 0.75, 0)';
+  const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const EASE_PORTAL = 'cubic-bezier(0.76, 0, 0.24, 1)';
+
+  const html = document.documentElement;
+  const root = document.querySelector<HTMLElement>('[data-preloader-root]');
+
+  if (root) {
+    if (html.dataset.preloader !== 'active') root.remove();
+    else start(root);
+  }
+
+  function start(root: HTMLElement) {
+    let ended = false;
+    const finish = () => {
+      if (ended) return;
+      ended = true;
+      clearTimeout(safety);
+      root.remove();
+      const wasActive = html.dataset.preloader === 'active';
+      delete html.dataset.preloader;
+      if (wasActive) dispatchEvent(new Event(REVEAL));
+      dispatchEvent(new Event(DONE));
+    };
+    // Any error anywhere below ends the preloader rather than stranding it.
+    const guard =
+      <A extends unknown[]>(fn: (...a: A) => void) =>
+      (...a: A) => {
+        try {
+          fn(...a);
+        } catch {
+          finish();
+        }
+      };
+
+    clearTimeout(window.__zenovaPreloaderFailsafe);
+    const begin = performance.now();
+    const safety = window.setTimeout(finish, Math.max(MAX_TOTAL, begin + MIN_SHOWN) + GRACE - begin);
+
+    guard(run)(root, finish, guard);
+  }
+
+  /** The hero image (the page's LCP), or nothing to wait for. */
+  function heroImage(): Promise<void> {
+    const img = document.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
+    if (!img || img.complete) return Promise.resolve();
+    return new Promise((resolve) => {
+      img.addEventListener('load', () => resolve(), { once: true });
+      img.addEventListener('error', () => resolve(), { once: true });
+    });
+  }
+
+  function pageLoad(): Promise<void> {
+    if (document.readyState === 'complete') return Promise.resolve();
+    return new Promise((resolve) => addEventListener('load', () => resolve(), { once: true }));
+  }
+
+  function run(
+    root: HTMLElement,
+    finish: () => void,
+    guard: <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => void,
+  ) {
+    const portal = root.querySelector<HTMLElement>('[data-pl-portal]')!;
+    const zoomer = root.querySelector<SVGGElement>('[data-pl-zoom]')!;
+    const mark = root.querySelector<SVGGElement>('[data-pl-mark]')!;
+    const tide = root.querySelector<SVGRectElement>('[data-pl-tide]')!;
+    const liquid = root.querySelector<SVGUseElement>('[data-pl-liquid]')!;
+    const trace = root.querySelector<SVGGElement>('[data-pl-trace]')!;
+    const line = root.querySelector<SVGUseElement>('[data-pl-line]')!;
+    const count = root.querySelector<HTMLElement>('[data-pl-count]')!;
+    const words = root.querySelectorAll<HTMLElement>('[data-pl-out]');
+
+    // Real progress: three tasks, each worth a third once it settles.
+    const fonts = (document.fonts?.ready ?? Promise.resolve()).then(
+      () => {},
+      () => {},
+    );
+    const tasks = [fonts, heroImage(), pageLoad()];
+    let done = 0;
+    tasks.forEach((t) => t.then(() => done++));
+
+    const begin = performance.now();
+    const span = Math.max(MIN_SHOWN, MIN_TOTAL - begin);
+    let p = 0;
+    let last = begin;
+    let shown = -1;
+
+    const render = () => {
+      const n = Math.round(p * 100);
+      if (n !== shown) {
+        shown = n;
+        count.textContent = String(n).padStart(3, '0');
+      }
+      line.style.strokeDashoffset = String(1 - p);
+      tide.setAttribute('y', String(LOGO_H * (1 - p)));
+    };
+
+    const frame = guard((now: number) => {
+      // Something else already ended it.
+      if (html.dataset.preloader !== 'active') return finish();
+
+      // A frame's timestamp can predate the script that asked for it.
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = Math.max(last, now);
+      const shownFor = Math.max(0, now - begin);
+      const timeFrac = Math.min(1, shownFor / span);
+      const capped = now >= MAX_TOTAL && shownFor >= MIN_SHOWN;
+      // Real work sets the pace, with a slow creep past it so a long wait on
+      // a slow network still reads as moving rather than stuck.
+      const creep = 0.28 * (1 - Math.exp(-shownFor / 2400));
+      const earned = 0.15 + 0.85 * (done / tasks.length) + creep;
+      const target = capped ? 1 : Math.min(timeFrac, earned, 1);
+
+      if (p < target) {
+        const step = Math.max((target - p) * (1 - Math.exp(-dt / TAU)), dt * MIN_RATE);
+        p = Math.min(target, p + step);
+      }
+      render();
+
+      if (p >= 1) setTimeout(exit, HOLD);
+      else requestAnimationFrame(frame);
+    });
+    requestAnimationFrame(frame);
+
+    const exit = guard(() => {
+      if (html.dataset.preloader !== 'active') return finish();
+
+      // Measured before anything moves: the scale at which the circle round
+      // the mark's core holds the farthest corner of the screen. The core is
+      // off the screen's centre, so all four corners are checked.
+      const box = portal.getBoundingClientRect();
+      const ox = box.left + box.width * (LOGO_CORE.x / LOGO_W);
+      const oy = box.top + box.height * (LOGO_CORE.y / LOGO_H);
+      const r = LOGO_CORE.r * (box.height / LOGO_H);
+      const w = root.clientWidth;
+      const h = root.clientHeight;
+      const far = Math.max(
+        Math.hypot(ox, oy),
+        Math.hypot(w - ox, oy),
+        Math.hypot(ox, h - oy),
+        Math.hypot(w - ox, h - oy),
+      );
+      const scale = (far / r) * 1.08;
+
+      // The page may move now. Everything below starts while the plug is
+      // still solid, so the page's entrances set their first frame unseen.
+      html.dataset.preloader = 'reveal';
+      dispatchEvent(new Event(REVEAL));
+
+      words.forEach((el) => {
+        const to = el.dataset.plOut === 'up' ? '-40%' : '40%';
+        el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${to})` }], {
+          duration: 360,
+          easing: EASE_IN,
+          fill: 'forwards',
+        });
+      });
+
+      // The Z floods lime...
+      tide.setAttribute('y', '-20');
+      liquid.animate([{ opacity: 0.14 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT, fill: 'forwards' });
+      trace.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE_OUT, fill: 'forwards' });
+
+      // ...clears into a window onto the page...
+      mark.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 380,
+        delay: 260,
+        easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
+        fill: 'forwards',
+      });
+
+      // ...and the window opens until the page fills the screen.
+      const zoom = zoomer.animate(
+        [
+          { transform: 'scale(1)', opacity: 1 },
+          { opacity: 1, offset: 0.84 },
+          { transform: `scale(${scale})`, opacity: 0 },
+        ],
+        { duration: 1250, delay: 220, easing: EASE_PORTAL, fill: 'forwards' },
+      );
+      zoom.finished.then(finish, finish);
+
+      // Most of the screen is page by now: hand the gutter back to it.
+      setTimeout(() => {
+        if (html.dataset.preloader === 'reveal') html.dataset.preloader = 'open';
+      }, OPEN_AT);
+    });
+  }
+</script>
