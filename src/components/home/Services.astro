@@ -1,7 +1,25 @@
 ---
+import type { ImageMetadata } from 'astro';
 import TextLink from '../ui/TextLink.astro';
-import ServiceVisual from '../ui/ServiceVisual.astro';
-import { SERVICES } from '../../data/site';
+import Picture from '../ui/Picture.astro';
+import { SERVICES, type ServiceSlug } from '../../data/site';
+import webArt from '../../assets/services/01-web-development.webp';
+import appArt from '../../assets/services/02-app-development.webp';
+import aiArt from '../../assets/services/03-ai-automation.webp';
+import marketingArt from '../../assets/services/04-digital-marketing.webp';
+
+/**
+ * One picture per service, 1600x1067 (3:2). Keyed by slug, so a fifth service
+ * without a picture is a type error rather than an empty card. The card shows
+ * it with object-fit: cover in a ~1.4:1 box (lg+) or 16:10 (below), so each
+ * picture keeps its subject inside the central ~1400x1000.
+ */
+const ART: Record<ServiceSlug, ImageMetadata> = {
+  web: webArt,
+  app: appArt,
+  ai: aiArt,
+  marketing: marketingArt,
+};
 
 /**
  * The four services as a numbered list with one tall card beside it.
@@ -84,7 +102,12 @@ const icons: Record<string, string[]> = {
 
             <article class="svc-card" aria-label={`${s.title} summary`}>
               <div class="svc-card__art" aria-hidden="true">
-                <ServiceVisual kind={s.slug} decorative fit="meet" />
+                <Picture
+                  src={ART[s.slug]}
+                  alt=""
+                  widths={[480, 720, 960, 1280, 1600]}
+                  sizes="(min-width: 1024px) 480px, 94vw"
+                />
               </div>
               <div class="svc-card__panel">
                 <p class="svc-card__fact">
@@ -200,13 +223,21 @@ const icons: Record<string, string[]> = {
   /* The picture gets its own area above the text, shown whole, instead of
      sitting behind a translucent panel that hid most of it. */
   .svc-card__art {
+    position: relative;
+    overflow: hidden;
     flex: 1 1 auto;
     min-height: 14rem;
     background: #ececec;
   }
-  .svc-card__art :global(.viz) {
+  /* The picture fills whatever box the layout gives it (see the sizes note in
+     the frontmatter): it never sets the card's height itself. */
+  .svc-card__art :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
   }
 
   .svc-card__panel {
@@ -348,19 +379,23 @@ const icons: Record<string, string[]> = {
       grid-column: 2;
       grid-row: 1 / span 4;
       min-height: 0;
+      /* A plain cross-fade, deliberately no scale, slide or blur: the four
+         cards share one grid cell, and any transform made the card's edges
+         and picture drift a few pixels sideways on every swap. The outgoing
+         card clears a touch faster than the incoming one arrives, so the two
+         never read as a double exposure. */
       opacity: 0;
       visibility: hidden;
-      transform: scale(0.98);
       transition:
-        opacity 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0s linear 380ms;
+        opacity 320ms cubic-bezier(0.4, 0, 0.6, 1),
+        visibility 0s linear 320ms;
     }
     .svc-item.is-active .svc-card {
       opacity: 1;
       visibility: visible;
-      transform: none;
-      transition-delay: 0s;
+      transition:
+        opacity 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms,
+        visibility 0s;
     }
   }
 
