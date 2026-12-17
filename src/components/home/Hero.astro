@@ -1,279 +1,344 @@
 ---
+import { getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
-import SocialIcon from '../ui/SocialIcon.astro';
-import { HERO, SITE } from '../../data/site';
-
-// The corner pill shows a short list of icons; the full name stays on aria-label.
-const CORNER = ['Instagram', 'LinkedIn', 'X', 'GitHub'];
-const corner = SITE.socials.filter((x) => CORNER.includes(x.label));
-const wordmark = SITE.name.toUpperCase().split('');
+import { HERO } from '../../data/site';
+import poster from '../../assets/hero/hero-poster.jpg';
+import posterMobile from '../../assets/hero/hero-poster-mobile.jpg';
+import posterTall from '../../assets/hero/hero-poster-mobile-tall.jpg';
 
 /**
- * The hero: one huge wordmark, then the actual message.
+ * The hero: a full-bleed looping video with the message in front of it.
  *
- * A still, flat paper ground — no animated background. Back to front:
- *   1. the ZENOVA wordmark: decorative (aria-hidden), its letters rise out of
- *      a mask in pure CSS, so it needs no script and never stays hidden
- *   2. the real <h1> and sub-copy, whose letters react to the cursor
- *      (lib/proximity-text.ts); the italic phrase sits on a lime marker
+ * Two shots of the same bright scene, both with the copy in INK over the sky.
+ * White would fail contrast on the sky (~2.7:1) and vanish on the clouds; ink
+ * passes on both.
+ *   - desktop (21:9): sky and clouds across the top ~44%, the five plush
+ *     characters across the middle, grass along the bottom.
+ *   - phone (9:16 and 9:19.5): a tall open sky over the top ~55%, the
+ *     characters small in a row at ~56-70%, nearly edge to edge.
+ * Either way the CTAs sit in a frosted dock on the grass, under the
+ * characters: on desktop the sky cannot hold headline + copy + buttons above
+ * them on a ~750px-tall laptop window, and on phones the dock lands in the
+ * thumb zone.
  *
- * The wordmark is a brand statement, not the heading: the h1 is the sentence
- * that says what Zenova does, so search engines and screen readers get that.
- * The logo carousel under the hero is its own component (TechStrip).
+ * Media, back to front:
+ *   1. a <picture> of frame 0 of each shot (scripts/hero-video.mjs),
+ *      art-directed like the video. It is the LCP image and the fallback
+ *      whenever the video does not run (reduced motion, data saver, 2g,
+ *      Low Power Mode).
+ *   2. the <video>. It has NO src in the markup: the inline script right after
+ *      it picks one file for this screen and network and only then sets it, so
+ *      the browser never starts downloading a file it is about to swap out.
+ *      It fades in on `playing`; frame 0 matches the poster, so nothing jumps.
+ *
+ * Files, all in public/videos/ (see the inline script):
+ *   aspect < 9/16 (most phones)      Mobile-1080x2340; Mobile-720x1560-lite on 3g
+ *   9/16 to 3/4 (short phones, iPad) Mobile-1080x1920; Mobile-720x1280-lite on 3g
+ *   landscape                        Desktop-1080p; Desktop-2160p only on big or
+ *                                    retina screens; Desktop-540p-lite on 3g or
+ *                                    small windows
+ *   reduced motion / save-data / 2g  poster only, no video requested
+ * A phone gets the shot no wider than its screen: the characters reach almost
+ * to both edges, so `cover` may trim sky and grass but never the sides.
  */
+const LANDSCAPE_W = [960, 1440, 1920, 2560, 3200, 3840];
+const MOBILE_W = [360, 540, 720, 1080];
+// Rendered width under object-fit: cover is max(viewport width, height x aspect).
+const LANDSCAPE_SIZES = 'max(100vw, 237vh)';
+const MOBILE_SIZES = 'max(100vw, 57vh)';
+const TALL_SIZES = 'max(100vw, 47vh)';
+// Kept in step with the inline script's media queries.
+const MOBILE_MQ = '(max-aspect-ratio: 3/4)';
+const TALL_MQ = '(max-aspect-ratio: 9/16)';
+
+const [landAvif, landWebp, mobAvif, mobWebp, tallAvif, tallWebp] = await Promise.all([
+  getImage({ src: poster, widths: LANDSCAPE_W, format: 'avif', quality: 55 }),
+  getImage({ src: poster, widths: LANDSCAPE_W, format: 'webp', quality: 72 }),
+  getImage({ src: posterMobile, widths: MOBILE_W, format: 'avif', quality: 55 }),
+  getImage({ src: posterMobile, widths: MOBILE_W, format: 'webp', quality: 72 }),
+  getImage({ src: posterTall, widths: MOBILE_W, format: 'avif', quality: 55 }),
+  getImage({ src: posterTall, widths: MOBILE_W, format: 'webp', quality: 72 }),
+]);
+// src for the rare browser that ignores srcset: the 1920 WebP.
+const fallbackSrc = landWebp.srcSet.values.find((v) => v.transform.width === 1920)?.url ?? landWebp.src;
 ---
 
-<section
-  class="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-10 pt-24 sm:pt-24"
-  data-hero
->
-  <!-- Corners: status top-left, socials top-right. Wide screens only, where the
-       pill leaves room; below that the bracket label carries the same words. -->
-  <div class="container-z pointer-events-none absolute inset-x-0 top-5 z-10 hidden items-start justify-between xl:flex">
-    <p class="pointer-events-auto text-[0.8125rem] leading-snug text-ink-soft" data-reveal>
-      <span class="inline-flex items-center gap-2">
-        <span class="hero-dot" aria-hidden="true"></span>{HERO.status[1]}
-      </span>
-    </p>
-    <ul class="hero-social pointer-events-auto" aria-label="Zenova on social media" data-reveal>
-      {
-        corner.map((x) => (
-          <li>
-            <a href={x.url} aria-label={x.label} title={x.label} target="_blank" rel="me noopener noreferrer">
-              <SocialIcon name={x.label} size={16} />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+<section class="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden" data-hero>
+  <div class="hero-media" aria-hidden="true">
+    <picture>
+      <source media={TALL_MQ} type="image/avif" srcset={tallAvif.srcSet.attribute} sizes={TALL_SIZES} />
+      <source media={TALL_MQ} type="image/webp" srcset={tallWebp.srcSet.attribute} sizes={TALL_SIZES} />
+      <source media={MOBILE_MQ} type="image/avif" srcset={mobAvif.srcSet.attribute} sizes={MOBILE_SIZES} />
+      <source media={MOBILE_MQ} type="image/webp" srcset={mobWebp.srcSet.attribute} sizes={MOBILE_SIZES} />
+      <source type="image/avif" srcset={landAvif.srcSet.attribute} sizes={LANDSCAPE_SIZES} />
+      <img
+        class="hero-poster"
+        src={fallbackSrc}
+        srcset={landWebp.srcSet.attribute}
+        sizes={LANDSCAPE_SIZES}
+        width={poster.width}
+        height={poster.height}
+        alt=""
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </picture>
+
+    <video
+      class="hero-video"
+      data-hero-video
+      muted
+      playsinline
+      loop
+      autoplay
+      preload="auto"
+      tabindex="-1"
+      disablepictureinpicture
+      disableRemotePlayback
+      data-tall-sd="/videos/Hero-Mobile-720x1560-lite.mp4"
+      data-tall-hd="/videos/Hero-Mobile-1080x2340.mp4"
+      data-mobile-sd="/videos/Hero-Mobile-720x1280-lite.mp4"
+      data-mobile-hd="/videos/Hero-Mobile-1080x1920.mp4"
+      data-landscape-sd="/videos/Hero-Desktop-540p-lite.mp4"
+      data-landscape-hd="/videos/Hero-Desktop-1080p.mp4"
+      data-landscape-uhd="/videos/Hero-Desktop-2160p.mp4"
+    ></video>
+    <script is:inline>
+      // Runs as the parser reaches it, before the browser could fetch anything
+      // for the <video> above. Picks one file and sets it; see Hero.astro.
+      (function () {
+        var v = document.currentScript.previousElementSibling;
+        var d = v.dataset;
+        var c = navigator.connection || {};
+        var et = c.effectiveType || '';
+        var crawl = c.saveData === true || et === '2g' || et === 'slow-2g';
+        var still = crawl || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Same breakpoint as the poster's <source media>; used only to hear a
+        // rotation. The shape itself is read from innerWidth/innerHeight, which
+        // are exact this early, where a fresh MediaQueryList can still be stale.
+        var mobile = matchMedia('(max-aspect-ratio: 3/4)');
+
+        function pick() {
+          // The hero is full width and one viewport tall: the viewport is its box.
+          var w = innerWidth || 1;
+          var h = innerHeight || 1;
+          var ratio = w / h;
+          // The light files on 3g.
+          var slow = et === '3g';
+          if (ratio <= 9 / 16) return slow ? d.tallSd : d.tallHd;
+          if (ratio <= 3 / 4) return slow ? d.mobileSd : d.mobileHd;
+          if (slow) return d.landscapeSd;
+          // Device pixels the video covers under object-fit: cover (21:9).
+          var need = Math.max(w, h * 2.37) * Math.min(window.devicePixelRatio || 1, 2);
+          if (need <= 1400) return d.landscapeSd;
+          return need >= 2400 ? d.landscapeUhd : d.landscapeHd;
+        }
+
+        function load(src) {
+          v.removeAttribute('data-playing');
+          v.removeAttribute('data-blocked');
+          v.muted = true;
+          v.src = src;
+          var p = v.play();
+          // Refused autoplay (iOS Low Power Mode): the poster simply stays.
+          // Marked so nothing retries it on its own.
+          if (p && p.catch)
+            p.catch(function (e) {
+              if (e && e.name === 'NotAllowedError') v.setAttribute('data-blocked', '');
+            });
+        }
+
+        v.addEventListener('playing', function () {
+          v.setAttribute('data-playing', '');
+        });
+
+        // Reduced motion, data saver and 2g visitors get the poster and no
+        // download at all.
+        if (!still) load(pick());
+
+        // Turning a phone or tablet swaps between the phone and desktop shots
+        // (and back), matching the poster's own art direction. Crossing 9:16
+        // alone does not: the two phone files are the same shot, `cover`
+        // absorbs the difference, and a collapsing address bar must never
+        // cost a second ~7 MB download mid-scroll.
+        function swap() {
+          if (!v.getAttribute('src')) return; // poster only: nothing to swap
+          var paused = v.paused;
+          var next = pick();
+          if (v.getAttribute('src') === next) return;
+          load(next);
+          if (paused) v.pause();
+        }
+        mobile.addEventListener('change', swap);
+      })();
+    </script>
   </div>
 
-  <p class="hero-side bracket text-ink-soft" aria-hidden="true">{HERO.sideTag}</p>
+  <div class="hero-veil" aria-hidden="true"></div>
 
-  <div class="container-z relative my-auto">
-    <div class="wordmark" aria-hidden="true">
-      {
-        wordmark.map((ch, i) => (
-          <span class="wordmark__mask">
-            <span class="wordmark__ch" style={`--i:${i}`}>{ch}</span>
-          </span>
-        ))
-      }
-    </div>
+  <div class="hero-top container-z relative text-center">
+    <h1 class="hero-title text-ink">
+      <span class="hero-line hero-in" style="--d:200ms">{HERO.headline}</span>
+      <span class="hero-line hero-in" style="--d:320ms"><em class="accent-serif">{HERO.headlineAccent}</em></span>
+    </h1>
+    <p class="hero-sub hero-in" style="--d:480ms">{HERO.sub}</p>
+  </div>
 
-    <div class="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12 lg:items-end lg:gap-10">
-      <div class="lg:col-span-7">
-        <h1 class="hero-title text-ink" data-proximity>
-          {HERO.headline}<br />
-          <em class="accent-serif">{HERO.headlineAccent}</em>
-        </h1>
-      </div>
-
-      <div class="lg:col-span-5 lg:pb-1">
-        <p
-          class="max-w-[30rem] text-[1rem] text-ink-soft sm:text-[1.0625rem]"
-          data-reveal
-          data-reveal-delay="0.35"
-        >
-          {HERO.sub}
-        </p>
-        <div class="hero-ctas mt-7 flex flex-wrap items-center gap-3" data-reveal data-reveal-delay="0.5">
-          <Button href={HERO.primaryHref} size="lg" arrow="split">{HERO.primaryCta}</Button>
-          <Button href={HERO.secondaryHref} variant="secondary" size="lg">{HERO.secondaryCta}</Button>
-        </div>
-      </div>
+  <div class="hero-bottom container-z relative mt-auto">
+    <div class="hero-dock hero-in" style="--d:620ms">
+      <Button href={HERO.primaryHref} size="lg" arrow="split">{HERO.primaryCta}</Button>
+      <Button href={HERO.secondaryHref} variant="secondary" size="lg" arrow="none">{HERO.secondaryCta}</Button>
     </div>
   </div>
 </section>
 
 <style>
+  /* Sky blue under everything: what shows for the instant before the poster
+     paints, and never a white flash. */
   .hero {
-    background: var(--color-paper);
+    /* The dock's distance from the bottom edge. */
+    --dock-b: clamp(14px, 3.2svh, 34px);
+    background: #7db9ee;
   }
-
-  .hero-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--color-brand);
-    box-shadow: 0 0 0 1px rgb(10 10 10 / 0.55);
-  }
-
-  /* Lime marker behind the italic phrase. Cloned per line so a wrapped
-     phrase gets one bar per line, not one stretched box. */
-  .hero-title :global(em) {
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    padding: 0 0.14em;
-    margin-left: -0.14em;
-    border-radius: 0.14em;
-    background-image: linear-gradient(var(--color-brand), var(--color-brand));
-    background-repeat: no-repeat;
-    background-position: left center;
-    background-size: 100% 100%;
-    color: var(--color-ink);
-  }
-  /* On entrance the marker is not there yet: it wipes in left to right once
-     the words have landed, instead of sitting on the page before its text. */
-  .hero-title:global(.pt-enter) :global(em) {
-    background-size: 0% 100%;
-    animation: hl-wipe 850ms var(--ease-out-expo) 1150ms forwards;
-  }
-  @keyframes hl-wipe {
-    to {
-      background-size: 100% 100%;
+  /* Portrait phones: lift the dock off the bottom edge, clear of the browser's
+     toolbar and easier to reach. It still ends well below the characters
+     (they finish around 70% of the height in the phone shots). */
+  @media (max-width: 479px) {
+    .hero {
+      --dock-b: clamp(30px, 6svh, 56px);
     }
   }
 
-  /* --- The wordmark ------------------------------------------------------
-     Sized so six letters span the container exactly: ~3.45em wide at this
-     tracking. Each letter sits in its own mask and rises into it. */
-  .wordmark {
-    display: flex;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: min(calc((100vw - 2 * var(--gutter)) / 3.62), 21.5rem, 38svh);
-    line-height: 0.82;
-    color: var(--color-ink);
-    user-select: none;
-  }
-  /* The tight tracking is done with overlapping masks, not letter-spacing:
-     negative tracking would shrink each mask below its glyph and shave the
-     right edge of every letter. */
-  .wordmark__mask + .wordmark__mask {
-    margin-left: -0.12em;
-  }
-  .wordmark__mask {
-    display: block;
-    overflow: hidden;
-    padding-inline: 0.03em;
-    /* A hair of room under the baseline so descending curves are not shaved. */
-    padding-bottom: 0.02em;
-  }
-  .wordmark__ch {
-    display: block;
-    animation: wm-rise 1100ms var(--ease-out-expo) both;
-    animation-delay: calc(80ms + var(--i) * 70ms);
-  }
-  @keyframes wm-rise {
-    from {
-      transform: translateY(105%);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  .hero-side {
+  /* --- Media -------------------------------------------------------- */
+  .hero-media {
     position: absolute;
-    left: clamp(12px, 1.6vw, 28px);
-    top: 50%;
-    display: none;
-    writing-mode: vertical-rl;
-    transform: translateY(-50%) rotate(180deg);
-    white-space: nowrap;
+    inset: 0;
+    z-index: -1;
   }
-  @media (min-width: 1280px) {
-    .hero-side {
-      display: inline-flex;
-    }
+  .hero-media picture,
+  .hero-poster,
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-poster,
+  .hero-video {
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+  .hero-video {
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out-expo);
+  }
+  .hero-video[data-playing] {
+    opacity: 1;
   }
 
-  .hero-social {
-    display: flex;
-    gap: 2px;
-    padding: 4px;
-    margin: 0;
-    list-style: none;
-    border: 1px solid rgb(10 10 10 / 0.1);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.7);
+  /* A faint light lift behind the copy only, so ink stays crisp where a line
+     crosses the bright edge of a cloud. Not an overlay on the scene. */
+  .hero-veil {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 60%;
+    pointer-events: none;
+    background: radial-gradient(52% 62% at 50% 34%, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 100%);
   }
-  .hero-social a {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    color: var(--color-ink);
-    transition:
-      background-color 180ms var(--ease-out-expo),
-      color 180ms var(--ease-out-expo);
-  }
-  .hero-social a:hover {
-    background: var(--color-brand);
-    color: var(--color-ink);
+
+  /* --- Copy, in the sky ----------------------------------------------
+     Everything here has to end above the characters' heads: ~44% of the
+     hero's height in the desktop shot, ~56% in the phone shots. So the top
+     padding and the headline scale with the height (svh) as well as the width. */
+  .hero-top {
+    padding-top: clamp(84px, 12svh, 136px);
   }
 
   .hero-title {
-    font-size: clamp(1.75rem, 3.4vw, 3rem);
+    margin: 0 auto;
+    font-size: clamp(2rem, min(6.4vw, 7.4svh), 5.5rem);
     font-weight: 500;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-    max-width: 22ch;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .hero-line {
+    display: block;
+  }
+  /* The serif line runs a touch larger: Instrument Serif sits small next to
+     Geist at the same size. */
+  .hero-title em {
+    font-size: 1.08em;
+    line-height: 1;
   }
 
-  /* --- Proximity text (lib/proximity-text.ts) ---------------------- */
-  .hero-title :global(.pt-word) {
-    display: inline-block;
-    white-space: nowrap;
-  }
-  .hero-title :global(.pt-char) {
-    --k: 0;
-    display: inline-block;
-    -webkit-text-stroke: calc(var(--k) * 1px) currentColor;
-    transform: translateY(calc(var(--k) * -3px));
-    transition:
-      transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      -webkit-text-stroke-width 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      color 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .hero-title :global(.pt-char[data-serif]) {
-    -webkit-text-stroke: 0;
-    color: color-mix(in srgb, var(--color-brand-text) calc(var(--k) * 100%), var(--color-ink));
+  .hero-sub {
+    max-width: 34rem;
+    margin: clamp(12px, 2svh, 20px) auto 0;
+    font-size: clamp(0.9375rem, 1.1vw + 0.4rem, 1.125rem);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    text-wrap: balance;
   }
 
-  /* Held back until the letters are split, so the entrance does not flash
-     the plain headline first. If the script never runs, a delayed fallback
-     shows it anyway — the headline can never stay hidden. */
-  :global(html.js) .hero-title:not([data-pt-ready]) {
-    opacity: 0;
-    animation: pt-fallback 0s linear 2.5s forwards;
-  }
-  @keyframes pt-fallback {
-    to {
-      opacity: 1;
+  /* Portrait phones and tablets: the headline sizes off the width. */
+  @media (max-aspect-ratio: 3/4) {
+    .hero-title {
+      font-size: clamp(2.125rem, min(10vw, 6svh), 3.5rem);
+    }
+    .hero-sub {
+      margin-top: clamp(10px, 1.6svh, 18px);
+      font-size: clamp(0.875rem, 1.6vw + 0.4rem, 1.0625rem);
     }
   }
 
-  /* Entrance: each word arrives out of a soft blur, left to right. */
-  .hero-title:global(.pt-enter) :global(.pt-word) {
-    animation: pt-in 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(400ms + var(--i) * 70ms);
-  }
-  @keyframes pt-in {
-    from {
-      opacity: 0;
-      filter: blur(12px);
-      transform: translateY(18px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: none;
+  /* Short screens: the sub-copy goes before it can reach the characters. The
+     headline and the CTAs stay. */
+  @media (max-aspect-ratio: 3/4) and (max-height: 520px), (min-aspect-ratio: 3/4) and (max-height: 540px) {
+    .hero-sub {
+      display: none;
     }
   }
 
-  /* Under 480px the two CTAs are smaller and share one row. The size comes from
+  /* --- CTAs, on the grass --------------------------------------------- */
+  .hero-bottom {
+    display: flex;
+    justify-content: center;
+    padding-top: 24px;
+    padding-bottom: var(--dock-b);
+  }
+
+  /* A frosted pill keeps the lime button off the green grass, and lets the
+     outline button read as it does on paper. */
+  .hero-dock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    box-shadow: 0 16px 36px -18px rgb(10 10 10 / 0.45);
+  }
+  .hero-dock > :global(.btn--secondary) {
+    --b-bg: #ffffff;
+    --b-ring: transparent;
+  }
+
+  /* Under 480px wide or 500px tall (landscape phones) the two CTAs are smaller
+     and share one row, so the dock stays on the grass. The size comes from
      the button's own custom properties, so the chip scales with it; 44px keeps
      the touch target. */
-  @media (max-width: 479px) {
-    .hero-ctas {
-      flex-wrap: nowrap;
-      gap: 8px;
+  @media (max-width: 479px), (max-height: 499px) {
+    .hero-dock {
+      gap: 4px;
+      padding: 5px;
     }
-    .hero-ctas > :global(.btn) {
+    .hero-dock > :global(.btn) {
       --btn-h: 44px;
       --btn-px: 14px;
       --btn-gap: 8px;
@@ -282,32 +347,61 @@ const wordmark = SITE.name.toUpperCase().split('');
       font-size: 0.875rem;
     }
   }
-  /* Narrowest phones: drop the secondary's arrow chip so both still fit a row. */
-  @media (max-width: 359px) {
-    .hero-ctas > :global(.btn--secondary .btn__chip) {
-      display: none;
+
+  /* --- Entrance: CSS only, so it never waits on the idle-booted GSAP ---- */
+  .hero-in {
+    animation: hero-in 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(16px);
     }
-    .hero-ctas > :global(.btn--secondary .btn__layer) {
-      padding-right: var(--btn-px);
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .wordmark__ch {
+    .hero-in {
       animation: none;
+    }
+    .hero-video {
+      transition: none;
     }
   }
 </style>
 
 <script>
-  import { mountProximityText } from '../../lib/proximity-text';
-
+  // Keeps the video polite: paused while the hero is off screen or the tab is
+  // hidden, and resumed when it comes back. Choosing and loading the file is
+  // the inline script's job (above), which runs earlier.
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const title = hero?.querySelector<HTMLElement>('[data-proximity]');
+  const video = hero?.querySelector<HTMLVideoElement>('[data-hero-video]');
 
-  if (hero && title) {
-    // Split after the webfont lands, so letter positions are measured on the
-    // real glyphs rather than the fallback face.
-    (document.fonts?.ready ?? Promise.resolve()).then(() => mountProximityText(title, hero));
+  if (hero && video) {
+    let inView = true;
+
+    // Never touches a poster-only hero (no src), nor an autoplay the browser
+    // refused (data-blocked, set inline).
+    const sync = () => {
+      if (!video.getAttribute('src') || video.hasAttribute('data-blocked')) return;
+      const want = inView && !document.hidden;
+      if (want && video.paused) video.play().catch(() => {});
+      else if (!want && !video.paused) video.pause();
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0 },
+    ).observe(hero);
+    document.addEventListener('visibilitychange', sync);
   }
 </script>

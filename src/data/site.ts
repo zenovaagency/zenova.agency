@@ -75,19 +75,14 @@ export const NAV = [
 ];
 
 export const HERO = {
-  eyebrow: 'Software development studio',
-  headline: 'We design and build software',
-  headlineAccent: 'for ambitious businesses.',
-  sub: 'Websites, web and mobile apps, AI automation and digital marketing — one team from first call to launch, a fixed price per phase, and everything in your name.',
+  headline: 'Software your customers',
+  /** Second line, set in the serif italic. */
+  headlineAccent: 'will love to use.',
+  sub: 'Websites, web and mobile apps, AI automation and marketing — designed and built by one team, from first call to launch.',
   primaryCta: 'Start a project',
   primaryHref: '/contact',
   secondaryCta: 'See our work',
   secondaryHref: '/work',
-  /** Two short lines top-left of the hero. Plain facts only — no claims. */
-  status: ['Software development studio', 'Now booking new projects'],
-  /** Vertical tag on the hero's left edge. */
-  sideTag: 'Web · Apps · AI · Marketing',
-  /** Label over the strip of work cards under the hero. */
 };
 
 export const MARQUEE = [
