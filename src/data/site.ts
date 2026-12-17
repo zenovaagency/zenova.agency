@@ -75,10 +75,10 @@ export const NAV = [
 ];
 
 export const HERO = {
-  headline: 'Software your customers',
+  headline: 'Build your digital presence',
   /** Second line, set in the serif italic. */
-  headlineAccent: 'will love to use.',
-  sub: 'Websites, web and mobile apps, AI automation and marketing — designed and built by one team, from first call to launch.',
+  headlineAccent: 'with Zenova.',
+  sub: 'Websites, apps, AI and marketing, designed and built by one team from first call to launch.',
   primaryCta: 'Start a project',
   primaryHref: '/contact',
   secondaryCta: 'See our work',
