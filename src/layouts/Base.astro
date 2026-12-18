@@ -6,7 +6,7 @@ import '../styles/buttons.css';
 import Analytics from '@vercel/analytics/astro';
 import JsonLd from '../components/chrome/JsonLd.astro';
 import Preloader from '../components/chrome/Preloader.astro';
-import { SITE } from '../data/site';
+import { HERO, SERVICES, SITE } from '../data/site';
 import { ORG } from '../lib/schema';
 
 interface Props {
@@ -44,11 +44,14 @@ const { title = SITE.title, description = SITE.description, preloader = false } 
 const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonical = new URL(canonicalPath, Astro.site ?? SITE.url).href;
 const ogImage = new URL(Astro.props.image ?? '/og-card.png', Astro.site ?? SITE.url).href;
-const ogImageAlt =
-  Astro.props.imageAlt ??
-  (Astro.props.image
-    ? title
-    : 'Zenova: Software your customers will love to use. Web development, app development, AI automation and digital marketing.');
+// The shared card's alt is built from the same data the card shows (the hero
+// headline and the services), so it cannot drift from the picture.
+// Sentence case: words lowered except acronyms ("AI"), the first item capitalised.
+const serviceList = SERVICES.map((s) =>
+  s.title.replace(/\b[A-Z][a-z]+\b/g, (w) => w.toLowerCase()),
+).map((t, i) => (i === 0 ? t[0].toUpperCase() + t.slice(1) : t));
+const defaultOgAlt = `${SITE.name}: ${HERO.headline} ${HERO.headlineAccent} ${serviceList.slice(0, -1).join(', ')} and ${serviceList.at(-1)}.`;
+const ogImageAlt = Astro.props.imageAlt ?? (Astro.props.image ? title : defaultOgAlt);
 const isArticle = Astro.props.ogType === 'article';
 const noindex = Astro.props.noindex ?? false;
 

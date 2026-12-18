@@ -46,7 +46,9 @@ execFileSync(
 const info = await sharp(shot)
   .extract({ left: 0, top: 0, width: W * 2, height: H * 2 })
   .resize(W, H)
-  .png({ compressionLevel: 9 })
+  // A 256-colour dithered palette: the hero photo as full-colour PNG is
+  // ~1.3 MB, which some scrapers time out on; this is ~260 KB and reads the same.
+  .png({ compressionLevel: 9, palette: true, quality: 100, dither: 1, effort: 10 })
   .toFile(out);
 
 console.log(`og-card.png: ${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB`);

@@ -2,66 +2,48 @@
 /**
  * The social share card (og:image / twitter:image) — DEV ONLY.
  *
- * A dark card: the headline on the left, three real client projects fanned in
- * perspective on the right, bleeding off the edge, over a lime glow. Built
- * with the site's real fonts, logo, tokens and work images, then captured to
- * public/og-card.png by scripts/og-card.mjs. getStaticPaths returns nothing
- * in a production build, so this page never ships.
+ * The home hero as a still: frame 0 of the hero video (the five plush
+ * characters on the grass under a blue sky), the headline in ink over the sky,
+ * and the four services in the hero's frosted dock on the grass. Built with the
+ * site's real fonts, logo, tokens and poster, then captured to
+ * public/og-card.png by scripts/og-card.mjs. getStaticPaths returns nothing in
+ * a production build, so this page never ships.
  *
  * The card is exactly 1200×630, the size every major scraper expects, and
  * Base.astro declares those dimensions. Keep the two in step.
+ *
+ * Layout: at 630px tall the 21:9 poster is ~1493px wide, so `cover` trims
+ * ~10% off each side and keeps all five characters. Their heads start at
+ * ~46% of the height, so the logo row and headline must end above ~270px.
  */
 import Base from '../../../layouts/Base.astro';
 import Logo from '../../../components/chrome/Logo.astro';
 import { HERO, SERVICES } from '../../../data/site';
-import maison from '../../../assets/works/maison-verane-luxury-real-estate-website.webp';
-import lumen from '../../../assets/works/lumen-saas-analytics-platform.webp';
-import atelier from '../../../assets/works/atelier-sel-restaurant-website.webp';
+import poster from '../../../assets/hero/hero-poster.jpg';
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { card: 'default' } }] : [];
 }
-
-const shots = [
-  { name: 'Maison Vérane', src: maison.src },
-  { name: 'Lumen', src: lumen.src },
-  { name: 'Atelier Sel', src: atelier.src },
-];
 ---
 
 <Base title="OG card (dev only)" description="Internal share card source.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
 
   <div class="og">
-    <div class="og__grid" aria-hidden="true"></div>
-    <div class="og__glow" aria-hidden="true"></div>
-
-    <div class="og__stage" aria-hidden="true">
-      {
-        shots.map((s, i) => (
-          <figure class={`og__shot og__shot--${i}`}>
-            <figcaption>
-              <i></i><i></i><i></i>
-              <span class="mono">{s.name}</span>
-            </figcaption>
-            <img src={s.src} alt="" />
-          </figure>
-        ))
-      }
-    </div>
+    <img class="og__scene" src={poster.src} alt="" />
+    <div class="og__veil" aria-hidden="true"></div>
 
     <header class="og__top">
-      <Logo size={26} class="og__logo" />
+      <Logo size={24} class="og__logo" />
       <p class="og__url mono">zenova.agency</p>
     </header>
 
-    <div class="og__text">
-      <h1 class="og__title">
-        {HERO.headline}<br /><em class="accent-serif">{HERO.headlineAccent}</em>
-      </h1>
-    </div>
+    <h1 class="og__title">
+      <span>{HERO.headline}</span>
+      <span><em class="accent-serif">{HERO.headlineAccent}</em></span>
+    </h1>
 
-    <ul class="og__services">
+    <ul class="og__dock">
       {
         SERVICES.map((s, i) => (
           <li>
@@ -88,163 +70,102 @@ const shots = [
 
 <style>
   .og {
-    --logo-mark: #fff;
+    --logo-mark: var(--color-ink);
     position: relative;
     width: 1200px;
     height: 630px;
     overflow: hidden;
-    background: #0a0a0a;
-    color: #fff;
+    background: #7db9ee;
+    color: var(--color-ink);
   }
 
-  /* Hairline grid that fades out toward the text side. */
-  .og__grid {
+  .og__scene {
     position: absolute;
     inset: 0;
-    background-image:
-      linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: radial-gradient(70% 90% at 80% 55%, #000 0%, transparent 75%);
-    mask-image: radial-gradient(70% 90% at 80% 55%, #000 0%, transparent 75%);
-  }
-
-  .og__glow {
-    position: absolute;
-    right: -220px;
-    top: -10px;
-    width: 900px;
-    height: 760px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(204 255 0 / 0.7), rgb(204 255 0 / 0.2) 55%, transparent 100%);
-    filter: blur(20px);
-  }
-
-  /* --- The fan of projects --------------------------------------------- */
-  .og__stage {
-    position: absolute;
-    inset: 0;
-    perspective: 1500px;
-    perspective-origin: 30% 50%;
-  }
-
-  .og__shot {
-    position: absolute;
-    width: 500px;
-    margin: 0;
-    overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 16px;
-    background: #111;
-    box-shadow:
-      0 50px 80px -20px rgb(0 0 0 / 0.75),
-      0 0 0 1px rgb(0 0 0 / 0.4);
-    transform-origin: 0 50%;
-  }
-  .og__shot img {
-    display: block;
     width: 100%;
-    aspect-ratio: 3 / 2;
+    height: 100%;
     object-fit: cover;
-  }
-  .og__shot figcaption {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 12px;
-    background: #1a1a1a;
-    border-bottom: 1px solid rgb(255 255 255 / 0.1);
-  }
-  .og__shot figcaption i {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.25);
-  }
-  .og__shot figcaption span {
-    margin-left: 8px;
-    color: rgb(255 255 255 / 0.7);
-    font-size: 11px;
+    object-position: 50% 50%;
   }
 
-  .og__shot--0 {
-    left: 640px;
-    top: 20px;
-    transform: rotateY(-22deg) rotateX(6deg) rotateZ(-3deg);
-    opacity: 0.85;
-  }
-  .og__shot--1 {
-    left: 700px;
-    top: 168px;
-    transform: rotateY(-22deg) rotateX(6deg) rotateZ(-3deg);
-  }
-  .og__shot--2 {
-    left: 760px;
-    top: 316px;
-    transform: rotateY(-22deg) rotateX(6deg) rotateZ(-3deg);
-    border-color: rgb(204 255 0 / 0.6);
+  /* The hero's light lift behind the copy, so ink stays crisp where a line
+     crosses the bright edge of the cloud. */
+  .og__veil {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 62%;
+    background: radial-gradient(52% 70% at 50% 34%, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 100%);
   }
 
-  /* --- Text side ---------------------------------------------------------- */
   .og__top {
     position: absolute;
-    left: 64px;
-    right: 64px;
-    top: 52px;
+    left: 0;
+    right: 0;
+    top: 38px;
     display: flex;
+    justify-content: center;
     align-items: center;
     gap: 16px;
   }
   .og__url {
     padding-left: 16px;
-    border-left: 1px solid rgb(255 255 255 / 0.25);
-    color: rgb(255 255 255 / 0.6);
+    border-left: 1px solid rgb(10 10 10 / 0.25);
+    color: var(--color-ink-soft);
     font-size: 14px;
   }
 
-  .og__text {
-    position: absolute;
-    left: 64px;
-    top: 148px;
-    width: 600px;
-  }
   .og__title {
-    color: #fff;
-    font-size: 68px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100px;
+    margin: 0;
+    text-align: center;
+    font-size: 64px;
     font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .og__title span {
+    display: block;
   }
   .og__title em {
-    display: inline-block;
-    margin-top: 6px;
-    color: var(--color-brand);
-    font-size: 1.12em;
-    letter-spacing: -0.01em;
+    font-size: 1.08em;
+    line-height: 1;
   }
 
-  .og__services {
+  /* The hero's frosted dock, holding the services instead of the CTAs. */
+  .og__dock {
     position: absolute;
-    left: 64px;
-    bottom: 52px;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    white-space: nowrap;
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    box-shadow: 0 16px 36px -18px rgb(10 10 10 / 0.45);
   }
-  .og__services li {
+  .og__dock li {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 13px;
-    border: 1px solid rgb(255 255 255 / 0.2);
+    padding: 10px 16px;
     border-radius: 999px;
-    background: rgb(10 10 10 / 0.7);
-    color: #fff;
-    font-size: 14px;
-    backdrop-filter: blur(6px);
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 500;
   }
-  .og__services li .mono {
-    color: var(--color-brand);
+  .og__dock li .mono {
+    color: var(--color-ink-muted);
     font-size: 12px;
   }
 </style>
