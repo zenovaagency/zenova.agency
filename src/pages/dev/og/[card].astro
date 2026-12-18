@@ -17,7 +17,7 @@
  * ~46% of the height, so the logo row and headline must end above ~270px.
  */
 import Base from '../../../layouts/Base.astro';
-import Logo from '../../../components/chrome/Logo.astro';
+import { LOGO_MARK, LOGO_VIEWBOX } from '../../../lib/brand';
 import { HERO, SERVICES } from '../../../data/site';
 import poster from '../../../assets/hero/hero-poster.jpg';
 
@@ -34,7 +34,9 @@ export function getStaticPaths() {
     <div class="og__veil" aria-hidden="true"></div>
 
     <header class="og__top">
-      <Logo size={24} class="og__logo" />
+      <svg class="og__mark" viewBox={LOGO_VIEWBOX} xmlns="http://www.w3.org/2000/svg" aria-label="Zenova" role="img">
+        <path fill="currentColor" d={LOGO_MARK} />
+      </svg>
       <p class="og__url mono">zenova.agency</p>
     </header>
 
@@ -106,6 +108,12 @@ export function getStaticPaths() {
     justify-content: center;
     align-items: center;
     gap: 16px;
+  }
+  /* The Z-mark alone, without the ZENOVA wordmark. */
+  .og__mark {
+    height: 30px;
+    width: auto;
+    color: var(--color-ink);
   }
   .og__url {
     padding-left: 16px;
