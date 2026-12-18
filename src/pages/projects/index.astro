@@ -2,14 +2,12 @@
 /**
  * Work — the projects index.
  *
- * The page header, a service filter, then every project as a wide editorial
- * row (components/ui/ProjectRow.astro). One row per project, labelled for what it
+ * The page header, then every project as a wide editorial row (components/ui/ProjectRow.astro). One row per project, labelled for what it
  * is: these are our own product and design concepts, with no client and no
  * metrics — see the header of data/projects.ts — so the rows carry no proof,
  * and the note above them covers the whole list.
  *
- * The filter is progressive: it renders hidden and the script reveals it, so
- * without JS every project is simply listed.
+ * There is deliberately no filter: every project is always listed.
  *
  * The empty state is still live code and takes over the moment PROJECTS has
  * nothing publishable in it.
@@ -30,9 +28,6 @@ const projects = published();
 
 // Disappears on its own when the demos and concepts are replaced with real projects.
 const hasDemos = hasSamples(projects);
-
-// Only services that actually have a project get a filter button.
-const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug));
 ---
 
 <Base title={page.title} description={page.description}>
@@ -63,27 +58,11 @@ const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug
                   {WORK_COPY.demoNote}
                 </p>
               )}
-
-              {filters.length > 1 && (
-                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3" data-filter hidden>
-                  <div class="work-filter" role="group" aria-label="Filter projects by service">
-                    <button type="button" class="work-filter__btn" aria-pressed="true" data-filter-value="all">
-                      All
-                    </button>
-                    {filters.map((s) => (
-                      <button type="button" class="work-filter__btn" aria-pressed="false" data-filter-value={s.slug}>
-                        {s.title}
-                      </button>
-                    ))}
-                  </div>
-                  <p class="sr-only" aria-live="polite" data-filter-status />
-                </div>
-              )}
             </div>
 
             <ul class="mt-10 grid gap-3 sm:gap-4" data-work-list>
               {projects.map((p, i) => (
-                <li class="work-item" data-row data-service={p.service} data-reveal>
+                <li data-reveal>
                   <ProjectRow
                     href={`/project/${p.slug}`}
                     title={p.title}
@@ -134,70 +113,4 @@ const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug
     line-height: 0.95;
     letter-spacing: -0.055em;
   }
-
-  .work-filter {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 5px;
-    border: 1px solid var(--color-line);
-    border-radius: 26px;
-    background: #ffffff;
-  }
-
-  .work-filter__btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 16px;
-    border-radius: 999px;
-    color: var(--color-ink-muted);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    transition:
-      background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      color 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .work-filter__btn:hover {
-    color: var(--color-ink);
-    background: rgb(10 10 10 / 0.05);
-  }
-  .work-filter__btn[aria-pressed='true'] {
-    color: #ffffff;
-    background: var(--color-ink);
-  }
-  .work-filter__btn:focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 2px;
-  }
-
-  .work-item[hidden] {
-    display: none;
-  }
 </style>
-
-<script>
-  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-row]'));
-  const bar = document.querySelector<HTMLElement>('[data-filter]');
-  const status = document.querySelector<HTMLElement>('[data-filter-status]');
-
-  if (bar && rows.length) {
-    bar.hidden = false;
-    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-filter-value]'));
-
-    const apply = (value: string) => {
-      let shown = 0;
-      rows.forEach((row) => {
-        const match = value === 'all' || row.dataset.service === value;
-        row.hidden = !match;
-        // Keep the zigzag unbroken among the cards still showing.
-        row.querySelector('.pr')?.classList.toggle('pr--flip', match && shown % 2 === 1);
-        if (match) shown++;
-      });
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterValue === value)));
-      if (status) status.textContent = `Showing ${shown} project${shown === 1 ? '' : 's'}`;
-    };
-
-    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filterValue ?? 'all')));
-  }
-</script>
