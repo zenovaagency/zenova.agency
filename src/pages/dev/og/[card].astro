@@ -14,18 +14,18 @@
 import Base from '../../../layouts/Base.astro';
 import Logo from '../../../components/chrome/Logo.astro';
 import { HERO, SERVICES } from '../../../data/site';
-import horizonGrove from '../../../assets/works/horizon-grove-real-estate.webp';
-import shopCo from '../../../assets/works/shop-co-fashion-store.webp';
-import chefhome from '../../../assets/works/chefhome-grill-restaurant.webp';
+import maison from '../../../assets/works/maison-verane-luxury-real-estate-website.webp';
+import lumen from '../../../assets/works/lumen-saas-analytics-platform.webp';
+import atelier from '../../../assets/works/atelier-sel-restaurant-website.webp';
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { card: 'default' } }] : [];
 }
 
 const shots = [
-  { name: 'Horizon Grove', src: horizonGrove.src },
-  { name: 'SHOP.CO', src: shopCo.src },
-  { name: 'Chefhome', src: chefhome.src },
+  { name: 'Maison Vérane', src: maison.src },
+  { name: 'Lumen', src: lumen.src },
+  { name: 'Atelier Sel', src: atelier.src },
 ];
 ---
 

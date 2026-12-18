@@ -33,20 +33,53 @@
  * half finished: drafts never reach getStaticPaths, so they cannot be linked
  * to, indexed, or reached by guessing the URL.
  *
- * IMAGES for the concepts live in src/assets/works/ as one 1500x1350 (10:9)
- * WebP each, named after the project, and are imported so astro:assets resizes
- * and re-encodes them at build. Truplexy is a live site, so its images are
- * hotlinked from truplexy.com (lib/remote-image.ts) and stay current without a
- * rebuild.
+ * IMAGES for the concepts live in src/assets/works/ and are imported so
+ * astro:assets resizes and re-encodes them at build. Each concept has one
+ * main thumbnail, `<name>.webp` at 1500x1350 (10:9), used on /projects, the home
+ * page and the service pages, plus 3-5 detail images, `<name>-NN-section.webp`
+ * at 2400x1500 (16:10), that rotate in the showcase on its own page. Keep every
+ * detail image of a project at the same ratio: the showcase frame takes the
+ * tallest one. Truplexy is a live site, so its images are hotlinked from
+ * truplexy.com (lib/remote-image.ts) and stay current without a rebuild.
  */
 
 import type { MotifKind, ServiceSlug } from './site';
-import { TRUPLEXY_GALLERY, TRUPLEXY_IMAGES, type AnyImage, type Gallery } from '../lib/remote-image';
-import chefhome from '../assets/works/chefhome-grill-restaurant.webp';
-import horizonGrove from '../assets/works/horizon-grove-real-estate.webp';
-import shopCo from '../assets/works/shop-co-fashion-store.webp';
-import dentcare from '../assets/works/57dentcare-dental-clinic.webp';
-import cravings from '../assets/works/cravings-pizza-app.webp';
+import { TRUPLEXY_GALLERY, TRUPLEXY_IMAGES, type AnyImage, type Gallery, type Slide } from '../lib/remote-image';
+// Maison Vérane
+import maisonThumb from '../assets/works/maison-verane-luxury-real-estate-website.webp';
+import maison1 from '../assets/works/maison-verane-luxury-real-estate-website-01-hero.webp';
+import maison2 from '../assets/works/maison-verane-luxury-real-estate-website-02-featured.webp';
+import maison3 from '../assets/works/maison-verane-luxury-real-estate-website-03-listings.webp';
+import maison4 from '../assets/works/maison-verane-luxury-real-estate-website-04-collections.webp';
+import maison5 from '../assets/works/maison-verane-luxury-real-estate-website-05-closing.webp';
+// Atelier Sel
+import atelierThumb from '../assets/works/atelier-sel-restaurant-website.webp';
+import atelier1 from '../assets/works/atelier-sel-restaurant-website-01-hero.webp';
+import atelier2 from '../assets/works/atelier-sel-restaurant-website-02-dishes.webp';
+import atelier3 from '../assets/works/atelier-sel-restaurant-website-03-chef.webp';
+import atelier4 from '../assets/works/atelier-sel-restaurant-website-04-menu.webp';
+import atelier5 from '../assets/works/atelier-sel-restaurant-website-05-closing.webp';
+// Fennel
+import fennelThumb from '../assets/works/fennel-food-delivery-app.webp';
+import fennel1 from '../assets/works/fennel-food-delivery-app-01-browse.webp';
+import fennel2 from '../assets/works/fennel-food-delivery-app-02-checkout-tracking.webp';
+import fennel3 from '../assets/works/fennel-food-delivery-app-03-all-screens.webp';
+// Alder Health
+import alderThumb from '../assets/works/alder-health-clinic-website.webp';
+import alder1 from '../assets/works/alder-health-clinic-website-01-hero.webp';
+import alder2 from '../assets/works/alder-health-clinic-website-02-specialties.webp';
+import alder3 from '../assets/works/alder-health-clinic-website-03-doctors.webp';
+import alder4 from '../assets/works/alder-health-clinic-website-04-faq.webp';
+import alder5 from '../assets/works/alder-health-clinic-website-05-closing.webp';
+// Lumen
+import lumenThumb from '../assets/works/lumen-saas-analytics-platform.webp';
+import lumen1 from '../assets/works/lumen-saas-analytics-platform-01-hero.webp';
+import lumen2 from '../assets/works/lumen-saas-analytics-platform-02-features.webp';
+import lumen3 from '../assets/works/lumen-saas-analytics-platform-03-pricing.webp';
+import lumen4 from '../assets/works/lumen-saas-analytics-platform-04-dashboard.webp';
+
+/** Detail images for a concept's showcase, on the colour its images are exported against. */
+const showcase = (background: string, slides: Slide[]): Gallery => ({ background, slides });
 
 export interface Project {
   slug: string;
@@ -171,187 +204,224 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: 'chefhome',
+    slug: 'maison-verane',
     draft: false,
     concept: true,
-    title: 'Chefhome',
+    title: 'Maison Vérane',
     service: 'web',
     year: '2026',
     motif: 'browser',
     image: {
-      src: chefhome,
-      small: chefhome,
-      wide: chefhome,
-      full: chefhome,
-      alt: 'Chefhome grill restaurant website concept: a full-screen hero with the word GRILLED over a skewer plate, a story section, and chicken and specialty drinks price menus.',
+      src: maisonThumb,
+      small: maisonThumb,
+      wide: maisonThumb,
+      full: maisonThumb,
+      alt: 'Maison Vérane luxury real estate website concept: a quiet editorial homepage hero with a property search panel over architectural photography.',
     },
+    gallery: showcase('#E2DBCE', [
+      { image: maison1, alt: 'Maison Vérane homepage hero: a headline in Cormorant Garamond over architectural photography, with a property search panel.' },
+      { image: maison2, alt: 'Maison Vérane featured residence section with a large photograph and key details.' },
+      { image: maison3, alt: 'Maison Vérane listings page: filters above a clean grid of residences with price, location and key specs.' },
+      { image: maison4, alt: 'Maison Vérane curated collections that group homes by lifestyle.' },
+      { image: maison5, alt: 'Maison Vérane private consultation call to action and footer.' },
+    ]),
     summary:
-      'A grill restaurant website concept: a bold hero, the story behind the fire, and clear price menus with booking built in.',
+      'A quiet, editorial website for a fictional European luxury-property agency.',
     intro:
-      'Chefhome is a design concept rather than a client engagement. It explores a one-page site for a grill restaurant where oversized type and close food photography lead, the menu and prices are one tap away, and a booking button repeats wherever a visitor might decide.',
+      'Maison Vérane is a design concept rather than a client engagement. It imagines a private agency that sells architect-designed homes across Europe, where the design stays out of the way of the architecture and large photography sets an unhurried, editorial tone.',
     scope: [
       'Responsive UI/UX design',
-      'Hero, story and menu page layouts',
-      'Price menu cards and booking calls to action',
+      'Homepage with hero search, featured residence and curated collections',
+      'Listings page with filters and a clean property grid',
+      'Private consultation section and footer',
     ],
     stack: ['Figma', 'UI/UX design', 'Responsive design'],
     outcomes: [],
     sections: [
       {
-        heading: 'Menu and prices up front',
-        body: 'The hero carries two actions, Menu and Prices, under a large grilled-plate photograph. Below it a short story section, two highlights (ideal for companies, daily fresh products) with Book now buttons, and menu cards for chicken dishes and specialty drinks list every item with its price, so a visitor never has to hunt for the basics.',
+        heading: 'Quiet, but practical',
+        body: 'Cormorant Garamond headlines, a bone-and-bronze palette and large photography keep the page unhurried. Behind that tone it stays practical: a search panel sits in the hero, curated collections group homes by lifestyle, and the Listings page presents residences in a clean grid with price, location and key specs.',
       },
       {
-        heading: 'Warm, smoky and confident',
-        body: 'Deep brown gradients, cream sections and heavy condensed headings frame rounded grill photography. A small customer quote and a "3k+ customers served, since 1995" badge sit on the hero as proof, in place of more copy.',
+        heading: 'Ending on a conversation',
+        body: 'A private consultation section closes the page, so a visitor who has browsed far enough has one clear next step. Names, locations and prices throughout are illustrative.',
       },
     ],
   },
   {
-    slug: 'horizon-grove',
+    slug: 'atelier-sel',
     draft: false,
     concept: true,
-    title: 'Horizon Grove',
+    title: 'Atelier Sel',
     service: 'web',
     year: '2026',
     motif: 'browser',
     image: {
-      src: horizonGrove,
-      small: horizonGrove,
-      wide: horizonGrove,
-      full: horizonGrove,
-      alt: 'Horizon Grove residential real estate website concept: a full-screen hero, property categories, market insight cards, popular listings and an FAQ.',
+      src: atelierThumb,
+      small: atelierThumb,
+      wide: atelierThumb,
+      full: atelierThumb,
+      alt: 'Atelier Sel restaurant website concept: a charcoal hero with a high-contrast serif headline over plating photography.',
     },
+    gallery: showcase('#E4DBCB', [
+      { image: atelier1, alt: 'Atelier Sel hero: a Bodoni Moda headline on charcoal beside plating photography, with an ember-red reservation button.' },
+      { image: atelier2, alt: 'Atelier Sel signature dishes, shown as large photographs with short descriptions.' },
+      { image: atelier3, alt: 'Atelier Sel philosophy section introducing the chef and cooking over fire.' },
+      { image: atelier4, alt: 'Atelier Sel tasting menu preview on a paper-toned section.' },
+      { image: atelier5, alt: 'Atelier Sel reservation form, location and footer.' },
+    ]),
     summary:
-      'A residential real estate website concept: a cinematic hero, property categories, market insights and an FAQ.',
+      'A dark, candlelit website for a twelve-seat tasting-menu restaurant.',
     intro:
-      'Horizon Grove is a design concept rather than a client engagement. It explores a property site for a modern residential development, where architectural photography does the selling and the interface stays light, with glass-style cards for availability and construction progress.',
+      'Atelier Sel is a design concept rather than a client engagement. It imagines a small fine-dining restaurant that cooks over fire, with a website that opens dark and candlelit and keeps a booking one click away from the first screen to the last.',
     scope: [
       'Responsive UI/UX design',
-      'Home page with hero, categories, insights and listings',
-      'Property cards, blog cards and FAQ',
+      'Hero, signature dishes and chef philosophy sections',
+      'Tasting menu preview',
+      'Reservation form and location block',
     ],
     stack: ['Figma', 'UI/UX design', 'Responsive design'],
     outcomes: [],
     sections: [
       {
-        heading: 'From first look to apartments',
-        body: 'A full-screen hero leads with "Welcome to Horizon Grove" and a View Apartments button, with small cards for limited availability and construction progress. Further down, categories such as luxury villas, a market performance block, insight articles, a Popular in your Area carousel and an FAQ walk the visitor from browsing to enquiring.',
+        heading: 'Charcoal, then paper',
+        body: "The page opens on a charcoal hero with a high-contrast Bodoni Moda headline and plating photography. It then moves through signature dishes, the chef's philosophy, a menu preview and a reservation prompt, with paper-toned sections giving it room to breathe between the dark ones.",
       },
       {
-        heading: 'Quiet, architectural',
-        body: 'White space, a restrained black and white palette and large rounded photographs let the buildings carry the page. Glass panels over the hero add depth without competing with the image.',
+        heading: 'Booking is always one click away',
+        body: 'The ember-red call to action is the same from the first screen to the last. The restaurant, menu, address and chef are fictional, and the photography is stock imagery.',
       },
     ],
   },
   {
-    slug: 'shop-co',
+    slug: 'fennel',
     draft: false,
     concept: true,
-    title: 'SHOP.CO',
-    service: 'web',
-    year: '2026',
-    motif: 'cart',
-    image: {
-      src: shopCo,
-      small: shopCo,
-      wide: shopCo,
-      full: shopCo,
-      alt: 'SHOP.CO fashion e-commerce website concept: a bold hero, a brand strip, new arrivals and top selling product grids, dress style categories and customer reviews.',
-    },
-    summary:
-      'A fashion e-commerce website concept: product grids, dress style categories, reviews and a newsletter sign-up.',
-    intro:
-      'SHOP.CO is a design concept rather than a client engagement. It explores a clothing store front that gets to products fast: a loud headline, a strip of brands, then clean product cards with ratings, prices and discounts.',
-    scope: [
-      'Responsive UI/UX design for an online store',
-      'Home page, product cards and category browsing',
-      'Reviews, promo bar and newsletter sign-up',
-    ],
-    stack: ['Figma', 'UI/UX design', 'Responsive design'],
-    outcomes: [],
-    sections: [
-      {
-        heading: 'Shop in a few scrolls',
-        body: 'A promo bar, search and cart sit in the header. The hero says "Find clothes that matches your style" with a Shop Now button, followed by New Arrivals and Top Selling grids that show ratings, price and any discount, a Browse by Dress Style block (casual, formal, party, gym), customer reviews and a newsletter sign-up.',
-      },
-      {
-        heading: 'Bold type, plain surfaces',
-        body: 'Heavy black headings, light grey product tiles and a black brand strip keep attention on the clothes. Orange and green garments supply the only colour.',
-      },
-    ],
-  },
-  {
-    slug: '57dentcare',
-    draft: false,
-    concept: true,
-    title: '57Dentcare',
-    service: 'web',
-    year: '2026',
-    motif: 'browser',
-    image: {
-      src: dentcare,
-      small: dentcare,
-      wide: dentcare,
-      full: dentcare,
-      alt: '57Dentcare dental clinic website concept: a light blue hero with a patient card, benefit cards, dental treatment cards, a mission section and a free consultation form.',
-    },
-    summary:
-      'A dental clinic website concept: patient-centred copy, treatment cards and a free consultation form.',
-    intro:
-      '57Dentcare is a design concept rather than a client engagement. It explores a calm, friendly clinic site that explains what the practice offers and makes booking an appointment the obvious next step.',
-    scope: [
-      'Responsive UI/UX design',
-      'Hero, benefits and treatments layouts',
-      'Free consultation form and booking calls to action',
-    ],
-    stack: ['Figma', 'UI/UX design', 'Responsive design'],
-    outcomes: [],
-    sections: [
-      {
-        heading: 'Reassurance, then a booking',
-        body: 'The hero offers Book Appointment and Get Started Today beside a patient card with a rating. Four benefit cards (free consultation, expert dentist, high user rating, best equipment) lead into a patient-centred care and mission section, treatment cards for dental implants, teeth fillings, crowns and bridges and periodontal care, and a Get a Free Consultation form.',
-      },
-      {
-        heading: 'Clean and clinical, not cold',
-        body: 'Pale blue panels, white cards, teal icons and friendly photographs of the team keep the page hygienic and approachable. Rounded shapes and generous spacing keep it stress-free to read.',
-      },
-    ],
-  },
-  {
-    slug: 'cravings',
-    draft: false,
-    concept: true,
-    title: 'Cravings',
+    title: 'Fennel',
     service: 'app',
     year: '2026',
     motif: 'phone',
     image: {
-      src: cravings,
-      small: cravings,
-      wide: cravings,
-      full: cravings,
-      alt: 'Cravings pizza delivery app concept: a Cravings Delivered welcome screen, a searchable menu with category filters, and a dish detail screen with a size picker and Add to Cart.',
+      src: fennelThumb,
+      small: fennelThumb,
+      wide: fennelThumb,
+      full: fennelThumb,
+      alt: 'Fennel food delivery app concept: a warm, photo-led home screen on a soft cream canvas.',
     },
+    gallery: showcase('#ECE2CB', [
+      { image: fennel1, alt: 'Fennel app home feed, restaurant page and dish detail sheet, side by side.' },
+      { image: fennel2, alt: 'Fennel basket with a clear price breakdown, and live order tracking with courier details and a four-step progress bar.' },
+      { image: fennel3, alt: 'All five Fennel screens in one view: home, restaurant, dish detail, basket and order tracking.' },
+    ]),
     summary:
-      'A pizza delivery mobile app concept: onboarding, a searchable menu and a dish page with size selection and add to cart.',
+      'A warm, photo-led food delivery app, from first browse to live tracking.',
     intro:
-      'Cravings is a design concept rather than a client engagement. It sketches a dark, photo-led mobile app for ordering pizza, where the food does the talking and getting from a craving to a full cart takes a few taps.',
+      'Fennel is a design concept rather than a client engagement. It imagines a food delivery app that leads with the food instead of the interface, with large photography, a soft cream canvas and one chili-red action colour that keeps each screen easy to scan.',
     scope: [
       'Mobile UI/UX design',
-      'Onboarding, menu and dish detail screens',
-      'Search, category filters and add-to-cart flow',
+      'Home feed, restaurant page and dish sheet',
+      'Basket and live order tracking',
+      'Visual style and type system',
     ],
     stack: ['Figma', 'UI/UX design', 'Mobile design'],
     outcomes: [],
     sections: [
       {
-        heading: 'From craving to cart',
-        body: 'A welcome screen ("Cravings Delivered, straight from the oven to your door") offers Skip or Create My Plan. The home screen adds a personal greeting, search and filters, category chips (all items, beverage, dessert) and a two-column grid of dishes with price and rating. The dish page shows a large photograph, reviews, a quantity stepper, size options S to XL and an Add to Cart bar with the price.',
+        heading: 'The whole order journey',
+        body: 'The flow covers a home feed with categories and a promo banner, a restaurant page with a sticky basket bar, a dish sheet with required and optional choices, a basket with a clear price breakdown, and live tracking with courier details and a four-step progress bar.',
       },
       {
-        heading: 'Dark and appetising',
-        body: 'Near-black backgrounds make the cheesy, golden pizza photography glow. White pill buttons and a bottom tab bar keep actions clear and easy to reach with a thumb.',
+        heading: 'Food first, one red button',
+        body: 'Photography does the selling, and chili red is the only action colour, so the next step is always obvious. Restaurants, prices and the courier are fictional.',
+      },
+    ],
+  },
+  {
+    slug: 'alder-health',
+    draft: false,
+    concept: true,
+    title: 'Alder Health',
+    service: 'web',
+    year: '2026',
+    motif: 'browser',
+    image: {
+      src: alderThumb,
+      small: alderThumb,
+      wide: alderThumb,
+      full: alderThumb,
+      alt: 'Alder Health clinic website concept: a calm teal hero with a booking panel and a next-available badge.',
+    },
+    gallery: showcase('#D6E4DD', [
+      { image: alder1, alt: 'Alder Health hero: a reassuring headline, a booking panel and a next-available appointment badge.' },
+      { image: alder2, alt: "Alder Health specialty cards for the clinic's services." },
+      { image: alder3, alt: 'Alder Health doctor cards with qualifications and the next available appointment.' },
+      { image: alder4, alt: 'Alder Health frequently asked questions as an accordion.' },
+      { image: alder5, alt: 'Alder Health location, contact details and footer.' },
+    ]),
+    summary:
+      'A calm, clear website for a multi-specialty clinic, built around booking.',
+    intro:
+      'Alder Health is a design concept rather than a client engagement. It imagines a multi-specialty clinic in London, where patients arrive with the same questions (who will I see, when can I be seen, and what happens next) and the homepage answers them in that order.',
+    scope: [
+      'Responsive UI/UX design',
+      'Hero with booking panel and next-available badge',
+      'Specialty cards, doctor cards and FAQ',
+      'Location and contact block',
+    ],
+    stack: ['Figma', 'UI/UX design', 'Responsive design'],
+    outcomes: [],
+    sections: [
+      {
+        heading: 'Answers, in order',
+        body: 'A booking panel and a next-available badge lead the hero, followed by specialty cards, doctor cards with qualifications and the next appointment, FAQs and a practical location block.',
+      },
+      {
+        heading: 'Reassuring, not clinical',
+        body: 'A deep teal palette, Fraunces headlines and generous spacing keep the tone calm, and the copy makes no medical claims. The clinic, doctors and contact details are fictional.',
+      },
+    ],
+  },
+  {
+    slug: 'lumen',
+    draft: false,
+    concept: true,
+    title: 'Lumen',
+    service: 'web',
+    year: '2026',
+    motif: 'dashboard',
+    image: {
+      src: lumenThumb,
+      small: lumenThumb,
+      wide: lumenThumb,
+      full: lumenThumb,
+      alt: 'Lumen analytics platform concept: a marketing hero with the promise "The numbers behind every decision" and a product preview.',
+    },
+    gallery: showcase('#E5E6E1', [
+      { image: lumen1, alt: 'Lumen marketing hero: the headline "The numbers behind every decision" above a product preview.' },
+      { image: lumen2, alt: 'Lumen feature grid and the three-step setup story.' },
+      { image: lumen3, alt: 'Lumen pricing plans, laid out clearly side by side.' },
+      { image: lumen4, alt: 'Lumen dashboard Overview: KPI cards with sparklines, a year-on-year revenue chart, revenue by plan, new versus returning users, a top-accounts table and an activity feed.' },
+    ]),
+    summary:
+      'Analytics that puts finance, product and growth on the same page.',
+    intro:
+      'Lumen is a design concept rather than a client engagement. It imagines an analytics platform that brings billing, product and CRM data together in one live view, with a marketing site that makes a plain promise and a dashboard that applies the same restraint to dense data.',
+    scope: [
+      'Marketing website design',
+      'Product preview, feature grid, setup story and pricing',
+      'Dashboard Overview screen',
+      'Data visualisation and type system',
+    ],
+    stack: ['Figma', 'UI/UX design', 'Dashboard design'],
+    outcomes: [],
+    sections: [
+      {
+        heading: 'A plain promise',
+        body: 'The marketing site says "The numbers behind every decision" and backs it with a product preview, a feature grid, a three-step setup story and clear pricing.',
+      },
+      {
+        heading: 'Dense data, kept calm',
+        body: 'The dashboard Overview has four KPI cards with sparklines, a year-on-year revenue chart, revenue by plan, new versus returning users, a top-accounts table and an activity feed. Every figure agrees with the others. Lumen, its customers and all figures are fictional.',
       },
     ],
   },
