@@ -1,25 +1,14 @@
 ---
-import type { ImageMetadata } from 'astro';
 import TextLink from '../ui/TextLink.astro';
 import Picture from '../ui/Picture.astro';
-import { SERVICES, type ServiceSlug } from '../../data/site';
-import webArt from '../../assets/services/01-web-development.webp';
-import appArt from '../../assets/services/02-app-development.webp';
-import aiArt from '../../assets/services/03-ai-automation.webp';
-import marketingArt from '../../assets/services/04-digital-marketing.webp';
+import { SERVICES } from '../../data/site';
+import { SERVICE_ART as ART } from '../../data/service-art';
 
 /**
- * One picture per service, 1600x1067 (3:2). Keyed by slug, so a fifth service
- * without a picture is a type error rather than an empty card. The card shows
+ * One picture per service (data/service-art.ts), 1600x1067 (3:2). The card shows
  * it with object-fit: cover in a ~1.4:1 box (lg+) or 16:10 (below), so each
  * picture keeps its subject inside the central ~1400x1000.
  */
-const ART: Record<ServiceSlug, ImageMetadata> = {
-  web: webArt,
-  app: appArt,
-  ai: aiArt,
-  marketing: marketingArt,
-};
 
 /**
  * The four services as a numbered list with one tall card beside it.

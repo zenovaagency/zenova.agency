@@ -385,8 +385,8 @@ export interface Deliverable {
   title: string;
   blurb: string;
   /**
-   * Which composition of the service's code-built visual illustrates this
-   * deliverable (components/visuals). 'a' is the service's lead visual.
+   * Which picture illustrates this deliverable: the second half of the key
+   * into DELIVERABLE_ART in data/service-art.ts.
    */
   variant: 'a' | 'b';
 }

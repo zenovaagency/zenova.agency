@@ -19,7 +19,7 @@ import Footer from '../../components/chrome/Footer.astro';
 import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
 import Accordion from '../../components/ui/Accordion.astro';
-import ServiceVisual from '../../components/ui/ServiceVisual.astro';
+import Picture from '../../components/ui/Picture.astro';
 import TextLink from '../../components/ui/TextLink.astro';
 import WorkCard from '../../components/ui/WorkCard.astro';
 import Button from '../../components/ui/Button.astro';
@@ -32,6 +32,7 @@ import {
   SERVICES,
   type Service,
 } from '../../data/site';
+import { SERVICE_ART, DELIVERABLE_ART } from '../../data/service-art';
 import { projectsFor, projectKind, KIND_LABEL } from '../../data/projects';
 import { breadcrumb, faqPage } from '../../lib/schema';
 
@@ -108,7 +109,13 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
 
         <div class="lg:col-span-6" data-reveal data-reveal-delay="0.2">
           <div class="svc-frame">
-            <ServiceVisual kind={service.slug} />
+            <Picture
+              src={SERVICE_ART[service.slug]}
+              alt=""
+              loading="eager"
+              widths={[640, 960, 1280, 1600]}
+              sizes="(min-width: 1024px) 50vw, 94vw"
+            />
           </div>
         </div>
       </div>
@@ -170,7 +177,12 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
               <li data-reveal data-reveal-delay={i * 0.08}>
                 <article class="deliv h-full">
                   <div class="deliv__art">
-                    <ServiceVisual kind={service.slug} variant={d.variant} />
+                    <Picture
+                      src={DELIVERABLE_ART[`${service.slug}-${d.variant}`]}
+                      alt=""
+                      widths={[480, 720, 960, 1280]}
+                      sizes="(min-width: 768px) 46vw, 94vw"
+                    />
                   </div>
                   <div class="p-7">
                     <h3 class="text-[1.375rem] font-medium tracking-[-0.015em] text-ink">{d.title}</h3>
@@ -319,7 +331,10 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
     background: #ececec;
     padding: 10px;
   }
-  .svc-frame :global(.viz) {
+  .svc-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
     border-radius: calc(var(--radius-xl) - 10px);
   }
 
@@ -355,6 +370,13 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
     margin: 10px 10px 0;
     overflow: hidden;
     border-radius: calc(var(--radius-lg) - 8px);
+    background: #ececec;
+  }
+  .deliv__art :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
   }
 
   .owner {
