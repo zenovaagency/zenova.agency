@@ -278,13 +278,13 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
                 <p class="bracket text-ink-soft">Work</p>
                 <h2 id="proj-title" class="h1 mt-5 text-ink">Related work</h2>
               </div>
-              <TextLink href="/work">All work</TextLink>
+              <TextLink href="/projects">All projects</TextLink>
             </div>
             <ul class="mt-12 grid gap-x-3 gap-y-10 sm:grid-cols-2">
               {projects.map((p) => (
                 <li data-reveal>
                   <WorkCard
-                    href={`/work/${p.slug}`}
+                    href={`/project/${p.slug}`}
                     title={p.title}
                     year={p.year}
                     tag={p.client ?? KIND_LABEL[projectKind(p)]}

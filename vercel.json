@@ -17,6 +17,16 @@
       "source": "/process",
       "destination": "/about",
       "permanent": true
+    },
+    {
+      "source": "/work",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/work/:slug",
+      "destination": "/project/:slug",
+      "permanent": true
     }
   ]
 }

@@ -1,0 +1,405 @@
+---
+/**
+ * One project as a white rounded card split in two: a paper panel with the
+ * words on one side, the picture on the other. On /projects the sides swap on
+ * every other card (`flip`), which is what gives the list its zigzag.
+ *
+ * Panel, top to bottom: name, "kind / service, year" over a hairline, the
+ * summary, "View project ↗", and at the foot Services and Tools. The `next`
+ * variant is the "Up next" card at the end of a project page: a
+ * [ Next project ] label, the name set large, the summary, tags, and a pill.
+ *
+ * The whole card is one link, so "View project" is text and the pill is a span,
+ * never a button inside the link. A project without a picture gets its motif
+ * drawing on a quiet grey tile rather than a broken box.
+ */
+import Picture from './Picture.astro';
+import Motif from './Motif.astro';
+import Logo from '../chrome/Logo.astro';
+import type { AnyImage } from '../../lib/remote-image';
+import type { MotifKind } from '../../data/site';
+
+interface Props {
+  href: string;
+  title: string;
+  year: string;
+  /** Client work, Our product or Design concept. */
+  kindLabel: string;
+  serviceTitle: string;
+  summary: string;
+  /** Tools. Shown as a list on the card and as chips on `next`. */
+  tags?: string[];
+  image?: { src: AnyImage; alt: string };
+  motif?: MotifKind;
+  variant?: 'row' | 'next';
+  /** Picture on the left, words on the right (desktop). */
+  flip?: boolean;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+
+const {
+  href,
+  title,
+  year,
+  kindLabel,
+  serviceTitle,
+  summary,
+  tags = [],
+  image,
+  motif,
+  variant = 'row',
+  flip = false,
+  loading = 'lazy',
+  class: className = '',
+} = Astro.props;
+
+const next = variant === 'next';
+---
+
+<a
+  href={href}
+  class:list={['pr', next && 'pr--next', flip && 'pr--flip', className]}
+  aria-label={`${title}, ${kindLabel}, ${serviceTitle}`}
+>
+  <span class="pr__info">
+    {
+      next ? (
+        <>
+          <span class="pr__label">
+            <span class="bracket">Next project</span>
+            <span class="pr__aside">(Up next)</span>
+          </span>
+          <span class="pr__big">{title}</span>
+          <span class="pr__summary pr__summary--next">{summary}</span>
+          <span class="pr__foot" aria-hidden="true">
+            <span class="pr__tags">
+              {tags.slice(0, 2).map((t) => (
+                <span class="pr__tag">{t}</span>
+              ))}
+            </span>
+            <span class="pr__pill">
+              <span class="pr__plus">+</span>
+              <span class="pr__pilltext">View project</span>
+            </span>
+          </span>
+        </>
+      ) : (
+        <>
+          <span class="pr__top">
+            <span class="pr__name">{title}</span>
+            <span class="pr__meta">
+              <span>{kindLabel}</span>
+              <span aria-hidden="true">/</span>
+              <span class="pr__meta-b">{serviceTitle},</span>
+              <span class="tabular-nums">{year}</span>
+            </span>
+          </span>
+          <span class="pr__summary">{summary}</span>
+          <span class="pr__more" aria-hidden="true">
+            View project
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="pr__lists" aria-hidden="true">
+            <span class="pr__list">
+              <span class="pr__list-h">Service</span>
+              <span class="pr__list-b">{serviceTitle}</span>
+            </span>
+            {tags.length > 0 && (
+              <span class="pr__list">
+                <span class="pr__list-h">Tools</span>
+                <span class="pr__list-b">{tags.join(', ')}</span>
+              </span>
+            )}
+          </span>
+        </>
+      )
+    }
+  </span>
+
+  <span class="pr__media">
+    {
+      image ? (
+        <Picture
+          src={image.src}
+          alt={image.alt}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 1024px) 50vw, 94vw"
+          loading={loading}
+        />
+      ) : (
+        <span class="pr__ph" aria-hidden="true">
+          {motif && <Motif kind={motif} />}
+        </span>
+      )
+    }
+    <span class="pr__seal" aria-hidden="true"><Logo badge size={52} /></span>
+  </span>
+</a>
+
+<style>
+  /* --- Shell: a white card, the two halves inset a few pixels --------- */
+  .pr {
+    display: grid;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 24px;
+    background: #ffffff;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .pr:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+
+  /* --- Picture -------------------------------------------------------- */
+  .pr__media {
+    position: relative;
+    order: -1;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 10 / 9;
+    border-radius: 18px;
+    background: #e6e6e6;
+  }
+  .pr__media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 900ms var(--ease-out-expo);
+  }
+  .pr__ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 12%;
+    background: #ececec;
+    color: var(--color-ink);
+  }
+  /* The Zenova seal fades in over the picture on hover. */
+  .pr__seal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    display: block;
+    line-height: 0;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+    transition:
+      opacity 360ms var(--ease-out-expo),
+      transform 520ms var(--ease-out-expo);
+    filter: drop-shadow(0 8px 24px rgb(10 10 10 / 0.25));
+    pointer-events: none;
+  }
+
+  /* --- Panel ---------------------------------------------------------- */
+  .pr__info {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px 22px;
+    border-radius: 18px;
+    background: var(--color-paper);
+  }
+  .pr__top {
+    display: block;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+  .pr__name {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .pr__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.4em;
+    margin-top: 12px;
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+  }
+  .pr__meta-b {
+    color: var(--color-ink);
+  }
+  .pr__summary {
+    display: block;
+    max-width: 32rem;
+    color: var(--color-ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .pr__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: gap 320ms var(--ease-out-expo);
+  }
+  .pr__lists {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: auto;
+    padding-top: 28px;
+  }
+  .pr__list {
+    display: block;
+  }
+  .pr__list-h {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .pr__list-b {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* --- "Up next" ------------------------------------------------------ */
+  .pr--next .pr__info {
+    gap: 0;
+    padding: 24px 22px;
+  }
+  .pr__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--color-ink-soft);
+  }
+  .pr__aside {
+    color: var(--color-ink-faint);
+    font-size: 0.875rem;
+  }
+  .pr__big {
+    display: block;
+    margin-top: 48px;
+    font-size: clamp(2.5rem, 1.2rem + 4.2vw, 4.25rem);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+  }
+  .pr__summary--next {
+    margin-top: 20px;
+  }
+  .pr__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 36px;
+  }
+  .pr__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pr__tag {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgb(10 10 10 / 0.06);
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+  .pr__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pr__plus {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--color-brand);
+    color: var(--color-ink);
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: transform 520ms var(--ease-out-expo);
+  }
+  .pr__pilltext {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  /* --- Desktop: halves side by side, swapped when flipped ------------- */
+  @media (min-width: 1024px) {
+    .pr {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 32px;
+    }
+    .pr__info {
+      padding: 32px;
+      border-radius: 24px;
+    }
+    .pr--next .pr__info {
+      padding: 28px 32px 32px;
+    }
+    .pr__media {
+      order: 0;
+      aspect-ratio: auto;
+      min-height: 26rem;
+      border-radius: 24px;
+    }
+    .pr--flip .pr__media {
+      order: -1;
+    }
+  }
+
+  @media (hover: hover) {
+    .pr:hover .pr__media :global(img) {
+      transform: scale(1.04);
+    }
+    .pr:hover .pr__seal {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .pr:hover .pr__more {
+      gap: 10px;
+    }
+    .pr:hover .pr__plus {
+      transform: rotate(90deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pr__media :global(img),
+    .pr__seal,
+    .pr__more,
+    .pr__plus {
+      transition: none;
+    }
+    .pr:hover .pr__media :global(img),
+    .pr:hover .pr__plus {
+      transform: none;
+    }
+  }
+</style>

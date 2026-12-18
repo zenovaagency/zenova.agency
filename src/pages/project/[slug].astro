@@ -1,0 +1,512 @@
+---
+/**
+ * One project.
+ *
+ * Built from the entries in data/projects.ts that are not drafts. Today that
+ * is our own product and five design concepts: each says what it is in the
+ * label and the facts strip, with no client and no metrics. See that file for
+ * the checklist that turns an entry into a real, published case study.
+ *
+ * Reading order: what it is (label, title, lede, tags, facts), the key visual
+ * (a framed picture or gallery), the overview, the write-up as
+ * numbered rows, what we did and with what, results when there are any, and
+ * finally the next project.
+ *
+ * `outcomes` renders only when it has entries, which is what lets a thin
+ * concept and a full case study share this template. An empty metrics grid
+ * reads as a result being hidden, which is worse than not claiming one.
+ * Nothing here is invented to fill a gap: no duration, location or quote.
+ */
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/chrome/Nav.astro';
+import Footer from '../../components/chrome/Footer.astro';
+import Closer from '../../components/chrome/Closer.astro';
+import JsonLd from '../../components/chrome/JsonLd.astro';
+import Motif from '../../components/ui/Motif.astro';
+import Button from '../../components/ui/Button.astro';
+import ProjectRow from '../../components/ui/ProjectRow.astro';
+import Picture from '../../components/ui/Picture.astro';
+import Slides from '../../components/ui/Slides.astro';
+import { SERVICES, type Service } from '../../data/site';
+import { published, projectKind, KIND_LABEL, type Project } from '../../data/projects';
+import { breadcrumb } from '../../lib/schema';
+
+export function getStaticPaths() {
+  const live = published();
+  return live.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      // From the same filtered array the routes came from, so a draft can
+      // never appear as the next project. Wraps to the first.
+      next: live.length > 1 ? live[(i + 1) % live.length] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next?: Project;
+}
+
+const { project, next } = Astro.props as Props;
+const serviceOf = (p: Project) => SERVICES.find((s) => s.slug === p.service) as Service;
+const service = serviceOf(project);
+const path = `/project/${project.slug}`;
+
+// The client name when there is one; otherwise what kind of entry this is,
+// so a concept or our own product is never mistaken for client work.
+const kind = projectKind(project);
+const kindLabel = project.client ?? KIND_LABEL[kind];
+
+const typeLabel =
+  project.client ?? (project.demo ? 'Demo project' : project.concept ? 'Design concept' : 'Our own product');
+
+const title = `${project.title} — ${service.title} | Zenova`;
+
+const gallery = project.gallery;
+---
+
+<Base title={title} description={project.summary} image={project.ogImage?.src} imageAlt={project.ogImage?.alt}>
+  <JsonLd
+    slot="head"
+    data={breadcrumb([
+      { name: 'Projects', path: '/projects' },
+      { name: project.title, path },
+    ])}
+  />
+
+  <Nav />
+
+  <main id="main">
+    <!-- Hero, centred: label row, title, lede, tags, facts card. -->
+    <section class="pt-32 sm:pt-36">
+      <div class="container-z">
+        <div class="case-bar mono grid grid-cols-3 items-center text-ink-soft" data-reveal>
+          <p class="bracket justify-self-start">Project details</p>
+          <p class="justify-self-center text-ink-faint">(ZN — Projects)</p>
+          <p class="justify-self-end tabular-nums">©{project.year}</p>
+        </div>
+
+        <div class="mx-auto mt-14 flex max-w-[56rem] flex-col items-center text-center sm:mt-16">
+          <h1 class="case-title text-ink" data-split data-split-delay="0.1">{project.title}</h1>
+
+          <p class="mt-7 max-w-[28rem] text-[1rem] leading-relaxed text-ink-soft sm:text-[1.0625rem]" data-reveal data-reveal-delay="0.25">
+            {project.summary}
+          </p>
+
+          <ul class="mt-6 flex flex-wrap justify-center gap-2" aria-label="Project tags" data-reveal data-reveal-delay="0.3">
+            <li class="case-pill">{kindLabel}</li>
+            <li class="case-pill">{service.title}</li>
+          </ul>
+
+          {/* Our own product: the next step is the product itself, not a
+              project enquiry. Everything else ends on the Closer. */}
+          {kind === 'product' && project.url && (
+            <div class="mt-8" data-reveal data-reveal-delay="0.35">
+              <Button href={project.url} size="lg" arrow="split" external>Explore {project.title}</Button>
+            </div>
+          )}
+        </div>
+
+        <dl class="case-facts mt-12" data-reveal data-reveal-delay="0.4">
+          <div>
+            <dt>{project.client ? 'Client' : 'Type'}</dt>
+            <dd>{typeLabel}</dd>
+          </div>
+          <div>
+            <dt>Year</dt>
+            <dd class="tabular-nums">{project.year}</dd>
+          </div>
+          <div>
+            <dt>Service</dt>
+            <dd><a href={`/services/${service.slug}`} class="case-link">{service.title}</a></dd>
+          </div>
+          {project.stack.length > 0 && (
+            <div>
+              <dt>Tools</dt>
+              <dd>{project.stack.slice(0, 3).join(', ')}</dd>
+            </div>
+          )}
+          {
+            project.url && (
+              <div>
+                <dt>Live site</dt>
+                <dd>
+                  <a href={project.url} target="_blank" rel="noopener" class="case-link">
+                    {new URL(project.url).host}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </div>
+    </section>
+
+    <!-- Key visual: the picture, or the rotating gallery. -->
+    <section class="pt-3 sm:pt-4" aria-label={`${project.title} showcase`}>
+      <div class="container-z">
+        <div class="case-frame" data-reveal>
+          {
+            gallery ? (
+              <div class="case-slides">
+                <Slides
+                  slides={gallery.slides}
+                  background={gallery.background}
+                  label={`${project.title} screenshots`}
+                  widths={[800, 1200, 1600]}
+                  sizes="(min-width: 1280px) 1200px, 94vw"
+                  loading="eager"
+                />
+              </div>
+            ) : project.image ? (
+              <div class="case-shot">
+                <Picture
+                  src={project.image.wide}
+                  alt={project.image.alt}
+                  widths={[800, 1200, 1600]}
+                  sizes="(min-width: 1280px) 1200px, 94vw"
+                  loading="eager"
+                  class="case-shot__img"
+                />
+                <span class="case-tag" aria-hidden="true">Key visual — {kindLabel} · {project.year}</span>
+              </div>
+            ) : (
+              <div class="flex aspect-[16/9] items-center justify-center bg-[#ececec] p-10 text-ink" aria-hidden="true">
+                <Motif kind={project.motif ?? service.motif} />
+              </div>
+            )
+          }
+        </div>
+        {
+          gallery && (
+            <p class="mono mt-5 flex flex-wrap justify-between gap-x-6 gap-y-2 text-ink-faint" data-reveal>
+              <span>Key visual</span>
+              <span>{kindLabel} · {project.year}</span>
+            </p>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Overview, then one white card per section of the write-up. -->
+    <section class="pt-3 sm:pt-4" aria-label="Overview and approach">
+      <div class="container-z grid gap-3 sm:gap-4">
+        <article class="case-card" data-reveal>
+          <header class="case-card__head">
+            <p class="bracket">Overview</p>
+            <span class="case-num tabular-nums">(01)</span>
+          </header>
+          <p class="case-card__lead">{project.intro}</p>
+        </article>
+
+        {
+          project.sections.length > 0 && (
+            <div class="case-cards" style={`--cols:${Math.min(project.sections.length, 3)}`}>
+              {project.sections.map((block, i) => (
+                <article class="case-card" data-reveal>
+                  <header class="case-card__head">
+                    <p class="bracket">Approach</p>
+                    <span class="case-num tabular-nums">({String(i + 2).padStart(2, '0')})</span>
+                  </header>
+                  <h2 class="case-card__title">{block.heading}</h2>
+                  <p class="case-card__body">{block.body}</p>
+                </article>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- What we did, and with what. Same layout the results use. -->
+    {
+      project.scope.length > 0 && (
+        <section class="case-split section-y" aria-labelledby="scope-title">
+          <div class="container-z grid gap-10 lg:grid-cols-12 lg:gap-16">
+            <div class="lg:col-span-5">
+              <p class="bracket text-ink-soft" data-reveal>Scope</p>
+              <h2 id="scope-title" class="case-split__title mt-5 text-ink" data-reveal>
+                What we did on {project.title}.
+              </h2>
+              {project.stack.length > 0 && (
+                <p class="case-split__body mt-6" data-reveal>Built with {project.stack.join(', ')}.</p>
+              )}
+            </div>
+
+            <ol class="lg:col-span-6 lg:col-start-7">
+              {project.scope.map((item, i) => (
+                <li class="case-stat" data-reveal>
+                  <span class="case-stat__value tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="case-stat__label">{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Renders only when there are numbers the client has agreed to publish. -->
+    {
+      project.outcomes.length > 0 && (
+        <section class="case-split section-y" aria-labelledby="outcome-title">
+          <div class="container-z grid gap-10 lg:grid-cols-12 lg:gap-16">
+            <div class="lg:col-span-5">
+              <p class="bracket text-ink-soft" data-reveal>Results</p>
+              <h2 id="outcome-title" class="case-split__title mt-5 text-ink" data-reveal>
+                What changed.
+              </h2>
+            </div>
+
+            <dl class="lg:col-span-6 lg:col-start-7">
+              {project.outcomes.map((o) => (
+                <div class="case-stat" data-reveal>
+                  <dd class="case-stat__value tabular-nums">{o.value}</dd>
+                  <dt class="case-stat__label">{o.label}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Back to the list, then the next project as one card. -->
+    {
+      next && (
+        <section class="pb-[var(--section-y)] pt-6" aria-labelledby="next-title">
+          <div class="container-z">
+            <div class="flex justify-center py-8" data-reveal>
+              <Button href="/projects" variant="secondary">View all projects</Button>
+            </div>
+            <h2 id="next-title" class="sr-only">Next project: {next.title}</h2>
+            <div data-reveal>
+              <ProjectRow
+                variant="next"
+                href={`/project/${next.slug}`}
+                title={next.title}
+                year={next.year}
+                kindLabel={next.client ?? KIND_LABEL[projectKind(next)]}
+                serviceTitle={serviceOf(next).title}
+                summary={next.summary}
+                tags={[serviceOf(next).title]}
+                image={next.image ? { src: next.image.src, alt: next.image.alt } : undefined}
+                motif={next.motif}
+              />
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <Closer />
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .case-title {
+    font-weight: 500;
+    font-size: clamp(2.5rem, 1rem + 6.4vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .case-bar {
+    padding-top: 22px;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .case-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgb(10 10 10 / 0.06);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+
+  /* --- Facts: one white card, hairline cells ------------------------- */
+  .case-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 0;
+    padding: 22px 6px;
+    border-radius: 24px;
+    background: #ffffff;
+  }
+  .case-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .case-facts > div:nth-child(even) {
+    border-left: 1px solid var(--color-line);
+  }
+  @media (min-width: 900px) {
+    .case-facts {
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      padding: 22px 6px;
+    }
+    .case-facts > div + div {
+      border-left: 1px solid var(--color-line);
+    }
+  }
+  .case-facts dt {
+    color: var(--color-ink-muted);
+    font-size: 0.8125rem;
+  }
+  .case-facts dd {
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+  .case-link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .case-link:hover {
+    text-decoration-color: var(--color-ink);
+  }
+
+  /* --- Key visual ---------------------------------------------------- */
+  .case-frame {
+    overflow: hidden;
+    border-radius: 26px;
+    background: #e6e6e6;
+  }
+  .case-slides {
+    overflow: hidden;
+    border-radius: 26px;
+  }
+  .case-shot {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+  }
+  .case-shot__img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* A frosted pill in the corner, as on the reference. */
+  .case-tag {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgb(40 44 52 / 0.45);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #ffffff;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+
+  /* --- White cards: overview and approach ----------------------------- */
+  .case-cards {
+    display: grid;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .case-cards {
+      gap: 16px;
+      grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .case-cards {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+  .case-card {
+    padding: 26px 24px 30px;
+    border-radius: 24px;
+    background: #ffffff;
+  }
+  .case-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+  }
+  .case-num {
+    color: var(--color-ink-faint);
+    font-size: 0.875rem;
+  }
+  .case-card__title {
+    margin-top: 26px;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+  .case-card__body {
+    margin-top: 16px;
+    color: var(--color-ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+  .case-card__lead {
+    margin-top: 26px;
+    max-width: 52rem;
+    color: var(--color-ink);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+
+  /* --- Scope and results: label left, big figures right --------------- */
+  .case-split__title {
+    max-width: 22rem;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .case-split__body {
+    max-width: 24rem;
+    color: var(--color-ink-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .case-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .case-stat:first-child {
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .case-stat__value {
+    color: var(--color-ink);
+    font-size: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  .case-stat__label {
+    color: var(--color-ink-soft);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+</style>

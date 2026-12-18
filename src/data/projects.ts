@@ -1,5 +1,5 @@
 /**
- * Projects — the /work portfolio.
+ * Projects — the /projects portfolio.
  *
  * WHAT IS IN HERE TODAY: one live product of our own (Truplexy) and five
  * design concepts (Chefhome, Horizon Grove, SHOP.CO, 57Dentcare, Cravings).
@@ -14,7 +14,7 @@
  *
  * THE THREE KINDS OF ENTRY
  *   - `concept: true` — a design exercise we did for ourselves. Shelved under
- *     "Design concepts" on the home page and labelled on /work and its page.
+ *     "Design concepts" on the home page and labelled on /projects and its page.
  *   - `demo: true` — a sample build with nothing shipped. Labelled "Demo".
  *   - neither — real work. Truplexy is our own product, so it has no `client`
  *     and reads "Self-initiated"; its `url` adds a link to the live site.
@@ -74,7 +74,7 @@ export interface Project {
   url?: string;
   service: ServiceSlug;
   year: string;
-  /** One line, used on the /work card. */
+  /** One line, used on the /projects row. */
   summary: string;
   /** The detail page lede, under the h1. */
   intro: string;
@@ -105,7 +105,7 @@ export interface Project {
    * A screenshot or showcase. Preferred over the motif when set.
    *
    * The four slots (`src`, `small`, `wide`, `full`) are separate so a project
-   * can supply a different crop per frame on /work and its detail page. The
+   * can supply a different crop per frame on /projects and its detail page. The
    * concepts all point at the same 10:9 export; the frames crop it with
    * object-fit: cover.
    */
@@ -118,7 +118,7 @@ export interface Project {
   };
   /**
    * Pictures that rotate in the detail page's showcase instead of `image`,
-   * which still serves the cards on /work and the service pages.
+   * which still serves the rows on /projects and the service pages.
    */
   gallery?: Gallery;
   /** Absolute URL of a 1200×630 social card for the detail page. Defaults to the site's. */
@@ -365,11 +365,11 @@ export const projectsFor = (service: ServiceSlug): Project[] =>
   published().filter((p) => p.service === service);
 
 
-/** True while any project is a demo or concept, which is what the /work disclosure keys off. */
+/** True while any project is a demo or concept, which is what the /projects disclosure keys off. */
 export const hasSamples = (list: Project[]): boolean => list.some((p) => p.demo || p.concept);
 
 /**
- * Which of the three shelves on /work an entry sits on. Derived rather than
+ * Which of the three shelves on /projects an entry sits on. Derived rather than
  * stored, so it cannot disagree with the demo/concept flags or with `client`.
  * Our own shipped work with no client is a product.
  */

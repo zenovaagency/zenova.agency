@@ -70,7 +70,7 @@ export const TIMELINES = ['As soon as possible', 'In 1–3 months', 'In 3–6 mo
 export const NAV = [
   { label: 'Services', href: '/services' },
   { label: 'Products', href: '/products' },
-  { label: 'Works', href: '/work' },
+  { label: 'Projects', href: '/projects' },
   { label: 'About', href: '/about' },
 ];
 
@@ -82,7 +82,7 @@ export const HERO = {
   primaryCta: 'Start a project',
   primaryHref: '/contact',
   secondaryCta: 'See our work',
-  secondaryHref: '/work',
+  secondaryHref: '/projects',
 };
 
 export const MARQUEE = [
@@ -529,7 +529,7 @@ export const PAGES: Record<PageKey, PageIntro> = {
     accent: 'labelled honestly.',
     sub: 'Client work, our own products and design concepts, each marked for what it is, with one page per project.',
     wash: 2,
-    title: 'Works — Selected Projects | Zenova',
+    title: 'Projects — Selected Work | Zenova',
     description:
       'Zenova projects across web, apps and AI automation: our own product Truplexy and labelled design concepts, with the brief and the build for each.',
   },

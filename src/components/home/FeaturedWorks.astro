@@ -31,7 +31,7 @@ const SLOTS = 5;
 const cards: Card[] = real.slice(0, SLOTS).map((p) => ({
   title: p.title,
   year: p.year,
-  href: `/work/${p.slug}`,
+  href: `/project/${p.slug}`,
   tags: [titleOf.get(p.service) ?? ''],
   image: { src: p.image!.src, alt: p.image!.alt },
 }));
@@ -54,7 +54,7 @@ const rows = [
       <p class="bracket text-ink-soft" data-reveal>Featured Works</p>
       <h2 id="featured-title" class="featured-title mt-5 text-ink" data-split>Featured works</h2>
       <div class="mt-8" data-reveal>
-        <Button href="/work" arrow="split">View all work</Button>
+        <Button href="/projects" arrow="split">View all work</Button>
       </div>
     </div>
 

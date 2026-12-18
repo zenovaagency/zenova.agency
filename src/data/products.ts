@@ -46,7 +46,7 @@ export interface Product {
   status: 'live' | 'beta' | 'waitlist';
   url: string;
   docsUrl?: string;
-  /** The /work write-up of how it was built, if there is one. */
+  /** The /project write-up of how it was built, if there is one. */
   caseStudy?: string;
   /**
    * The pictures that rotate in the home Products band and on /products.
@@ -96,7 +96,7 @@ export const PRODUCTS: Product[] = [
     status: 'live',
     url: 'https://truplexy.com',
     docsUrl: 'https://truplexy.com/docs',
-    caseStudy: '/work/truplexy',
+    caseStudy: '/project/truplexy',
     gallery: TRUPLEXY_GALLERY,
   },
 ];

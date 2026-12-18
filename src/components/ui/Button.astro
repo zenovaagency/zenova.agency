@@ -54,7 +54,10 @@ const {
 
 const aliases: Record<string, string> = { ghost: 'secondary', light: 'on-dark' };
 const tone = aliases[variant] ?? variant;
-const chip = (arrow ?? (href ? 'inline' : 'none')) !== 'none';
+// Secondary (outline) buttons never carry the arrow chip, whatever `arrow` says:
+// the arrow marks the primary action only.
+const isSecondary = tone === 'secondary' || tone === 'on-dark-secondary';
+const chip = !isSecondary && (arrow ?? (href ? 'inline' : 'none')) !== 'none';
 
 const classes = ['btn', `btn--${tone}`, size !== 'md' && `btn--${size}`, chip && 'btn--chip', className];
 

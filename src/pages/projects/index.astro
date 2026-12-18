@@ -2,10 +2,10 @@
 /**
  * Work — the projects index.
  *
- * The page header, a service filter, then every project as a picture card
- * (components/ui/WorkCard.astro). One card per project, labelled for what it
+ * The page header, a service filter, then every project as a wide editorial
+ * row (components/ui/ProjectRow.astro). One row per project, labelled for what it
  * is: these are our own product and design concepts, with no client and no
- * metrics — see the header of data/projects.ts — so the cards carry no proof,
+ * metrics — see the header of data/projects.ts — so the rows carry no proof,
  * and the note above them covers the whole list.
  *
  * The filter is progressive: it renders hidden and the script reveals it, so
@@ -17,11 +17,10 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/chrome/Nav.astro';
 import Footer from '../../components/chrome/Footer.astro';
-import PageHero from '../../components/chrome/PageHero.astro';
 import Closer from '../../components/chrome/Closer.astro';
 import JsonLd from '../../components/chrome/JsonLd.astro';
 import Button from '../../components/ui/Button.astro';
-import WorkCard from '../../components/ui/WorkCard.astro';
+import ProjectRow from '../../components/ui/ProjectRow.astro';
 import { PAGES, SERVICES, WORK_COPY } from '../../data/site';
 import { published, projectKind, KIND_LABEL, hasSamples } from '../../data/projects';
 import { breadcrumb } from '../../lib/schema';
@@ -37,26 +36,36 @@ const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug
 ---
 
 <Base title={page.title} description={page.description}>
-  <JsonLd slot="head" data={breadcrumb([{ name: 'Works', path: '/work' }])} />
+  <JsonLd slot="head" data={breadcrumb([{ name: 'Projects', path: '/projects' }])} />
 
   <Nav />
 
   <main id="main">
-    <PageHero intro={page} />
+    <!-- Centred header: label left, count centre, year right, then the headline. -->
+    <header class="pt-32 sm:pt-36">
+      <div class="container-z">
+        <div class="mono grid grid-cols-3 items-center text-ink-soft" data-reveal>
+          <p class="bracket justify-self-start">Featured works</p>
+          <p class="justify-self-center text-ink-faint tabular-nums">(ZN — {String(projects.length).padStart(2, '0')})</p>
+          <p class="justify-self-end tabular-nums">©{new Date().getFullYear()}</p>
+        </div>
+        <h1 class="projects-title mt-14 text-center text-ink sm:mt-16" data-split data-split-delay="0.1">Recent Works</h1>
+      </div>
+    </header>
 
     {
       projects.length > 0 ? (
-        <section class="section-y border-t border-line" aria-label="Projects">
+        <section class="pb-[var(--section-y)] pt-12 sm:pt-14" aria-label="Projects">
           <div class="container-z">
-            <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+            <div class="flex flex-col items-center gap-6 text-center">
               {hasDemos && (
-                <p class="max-w-[40rem] text-[0.9375rem] leading-relaxed text-ink-muted" data-reveal>
+                <p class="max-w-[38rem] text-[0.9375rem] leading-relaxed text-ink-muted" data-reveal>
                   {WORK_COPY.demoNote}
                 </p>
               )}
 
               {filters.length > 1 && (
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-3" data-filter hidden>
+                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3" data-filter hidden>
                   <div class="work-filter" role="group" aria-label="Filter projects by service">
                     <button type="button" class="work-filter__btn" aria-pressed="true" data-filter-value="all">
                       All
@@ -72,17 +81,21 @@ const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug
               )}
             </div>
 
-            <ul class="mt-10 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-y-12 lg:grid-cols-3" data-work-list>
+            <ul class="mt-10 grid gap-3 sm:gap-4" data-work-list>
               {projects.map((p, i) => (
-                <li class:list={['work-item', i === 0 && 'col-span-2 sm:col-span-1']} data-row data-service={p.service} data-reveal>
-                  <WorkCard
-                    href={`/work/${p.slug}`}
+                <li class="work-item" data-row data-service={p.service} data-reveal>
+                  <ProjectRow
+                    href={`/project/${p.slug}`}
                     title={p.title}
                     year={p.year}
-                    tag={p.client ?? KIND_LABEL[projectKind(p)]}
+                    kindLabel={p.client ?? KIND_LABEL[projectKind(p)]}
+                    serviceTitle={SERVICES.find((s) => s.slug === p.service)?.title ?? ''}
+                    summary={p.summary}
+                    tags={p.stack.slice(0, 3)}
                     image={p.image ? { src: p.image.src, alt: p.image.alt } : undefined}
-                    sizes="(min-width: 1024px) 33vw, 50vw"
-                    loading={i < 3 ? 'eager' : 'lazy'}
+                    motif={p.motif}
+                    flip={i % 2 === 1}
+                    loading={i < 2 ? 'eager' : 'lazy'}
                   />
                 </li>
               ))}
@@ -115,6 +128,13 @@ const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug
 </Base>
 
 <style>
+  .projects-title {
+    font-size: clamp(3rem, 1.2rem + 7vw, 6.5rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
   .work-filter {
     display: inline-flex;
     flex-wrap: wrap;
@@ -170,6 +190,8 @@ const filters = SERVICES.filter((s) => projects.some((p) => p.service === s.slug
       rows.forEach((row) => {
         const match = value === 'all' || row.dataset.service === value;
         row.hidden = !match;
+        // Keep the zigzag unbroken among the cards still showing.
+        row.querySelector('.pr')?.classList.toggle('pr--flip', match && shown % 2 === 1);
         if (match) shown++;
       });
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterValue === value)));
