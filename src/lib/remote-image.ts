@@ -34,23 +34,16 @@ export const TRUPLEXY_IMAGES = {
     height: 1520,
     alt: 'Truplexy’s unified inbox: six sample conversations from website chat, WhatsApp, Instagram, Telegram, Messenger and email, with an AI summary of the one waiting for the team.',
   },
-  handoff: {
-    remote: true,
-    src: 'https://truplexy.com/gallery-2-handoff.png',
-    width: 2540,
-    height: 1520,
-    alt: 'A sample Truplexy chat: the assistant answers a returns question with its source, then hands a refund request to a billing agent with the full thread attached.',
-  },
   ogCard: {
     remote: true,
     src: 'https://truplexy.com/og-card.png',
     width: 1200,
     height: 630,
-    alt: 'Truplexy: Every channel. One platform. A human-like AI assistant on every channel, and one platform for your team.',
+    alt: 'Truplexy: Support your customers 24/7. A human-like AI assistant on every channel, and one platform for your team, beside a sample chat.',
   },
 } as const satisfies Record<string, RemoteImage & { alt: string }>;
 
-/** One picture in a rotating <Slides> set. */
+/** One picture with its alt text, on its own or in a rotating <Slides> set. */
 export interface Slide {
   image: AnyImage;
   alt: string;
@@ -68,8 +61,11 @@ export interface Gallery {
 
 const slide = ({ alt, ...image }: RemoteImage & { alt: string }): Slide => ({ image, alt });
 
-/** All three, in turn: the social card's headline first, then the inbox and the handoff. */
-export const TRUPLEXY_GALLERY: Gallery = {
+/** The product's thumbnail, on the home page card: its social card. */
+export const TRUPLEXY_COVER: Slide = slide(TRUPLEXY_IMAGES.ogCard);
+
+/** One sharp still for the large frame on /project/truplexy. With a single slide, <Slides> does not rotate. */
+export const TRUPLEXY_SHOWCASE: Gallery = {
   background: '#f6f3ee',
-  slides: [slide(TRUPLEXY_IMAGES.ogCard), slide(TRUPLEXY_IMAGES.inbox), slide(TRUPLEXY_IMAGES.handoff)],
+  slides: [slide(TRUPLEXY_IMAGES.inbox)],
 };

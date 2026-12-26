@@ -42,7 +42,7 @@ export function getStaticPaths() {
 
     <h1 class="og__title">
       <span>{HERO.headline}</span>
-      <span><em class="accent-serif">{HERO.headlineAccent}</em></span>
+      <span><em>{HERO.headlineAccent}</em></span>
     </h1>
 
     <ul class="og__dock">
@@ -136,10 +136,6 @@ export function getStaticPaths() {
   }
   .og__title span {
     display: block;
-  }
-  .og__title em {
-    font-size: 1.08em;
-    line-height: 1;
   }
 
   /* The hero's frosted dock, holding the services instead of the CTAs. */
