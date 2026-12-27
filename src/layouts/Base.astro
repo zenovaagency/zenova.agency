@@ -185,6 +185,11 @@ const jsonLd = {
     </script>
     <script id="vtag-ai-js" async src="https://r2.leadsy.ai/tag.js" data-pid="L568mztbmX5DXtnu" data-version="062024"></script>
     <Analytics />
+    <!-- Remembers how the visit began, in this tab only, for the contact form. -->
+    <script>
+      import { noteVisit } from '../lib/visit';
+      noteVisit();
+    </script>
   </head>
 
   <body class="antialiased">

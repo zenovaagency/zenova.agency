@@ -5,11 +5,17 @@
  * A Vercel Function living beside the static site; Astro does not build or know
  * about it. Needs RESEND_API_KEY in the Vercel project's environment variables
  * (see .env.example). The sending domain, zenova.agency, is verified in Resend.
+ *
+ * With CRM_INTAKE_URL and CRM_INTAKE_SECRET set, the brief also becomes a lead in
+ * the CRM. The visitor is told it arrived when either of the two took it, so
+ * neither the email service nor the CRM alone can cost us an enquiry.
  */
 
 const TO = process.env.CONTACT_TO ?? 'hello@zenova.agency';
 const FROM = process.env.CONTACT_FROM ?? 'Zenova Website <website@zenova.agency>';
 const MIN_FILL_MS = 3000; // faster than this is a bot
+const CRM_TIMEOUT_MS = 4000;
+const CRM_ALONE_TIMEOUT_MS = 9000; // nothing else carries the brief, so it is worth the wait
 const SITE_HOSTS = new Set(['zenova.agency', 'www.zenova.agency']);
 
 const MAX_LEN = {
@@ -25,6 +31,18 @@ const MAX_LEN = {
 } as const;
 
 type Field = keyof typeof MAX_LEN;
+
+/** How the visit began (src/lib/visit.ts). Only for the CRM, and never worth refusing a brief over. */
+const VISIT = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'referrer', 'landing', 'at'] as const;
+function readVisit(raw: unknown): Record<string, string> {
+  const given = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const out: Record<string, string> = {};
+  for (const key of VISIT) {
+    const value = given[key];
+    if (typeof value === 'string' && value.trim()) out[key] = value.trim().slice(0, 300);
+  }
+  return out;
+}
 
 const json = (body: { ok: boolean; error?: string }, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -116,6 +134,28 @@ function renderHtml(f: Record<Field, string>): string {
 </html>`;
 }
 
+/** Files the brief in the CRM and says whether it did. Never throws and never holds the visitor up for long. */
+async function sendToCrm(f: Record<Field, string>, visit: Record<string, string>, timeout: number): Promise<boolean> {
+  const url = process.env.CRM_INTAKE_URL;
+  const secret = process.env.CRM_INTAKE_SECRET;
+  if (!url || !secret) return false;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...f, last: visit }),
+      // Following a redirect to a login page would look like success.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeout),
+    });
+    if (!res.ok) console.error('The CRM did not take the enquiry', res.status);
+    return res.ok;
+  } catch (err) {
+    console.error('The CRM could not be reached', err instanceof Error ? err.name : err);
+    return false;
+  }
+}
+
 /** Same-site posts only: the site itself, or a Vercel preview of it. */
 function sameSite(request: Request): boolean {
   const origin = request.headers.get('origin');
@@ -156,9 +196,11 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const key = process.env.RESEND_API_KEY;
+  // Started before the email and awaited after it, so the two run side by side.
+  const crm = sendToCrm(f, readVisit(data.visit), key ? CRM_TIMEOUT_MS : CRM_ALONE_TIMEOUT_MS);
   if (!key) {
     console.error('RESEND_API_KEY is not set');
-    return json({ ok: false, error: 'server' }, 500);
+    return (await crm) ? json({ ok: true }) : json({ ok: false, error: 'server' }, 500);
   }
 
   const text = [
@@ -191,12 +233,15 @@ export async function POST(request: Request): Promise<Response> {
     });
     if (!res.ok) {
       console.error('Resend rejected the email', res.status, await res.text());
-      return json({ ok: false, error: 'server' }, 502);
+      return (await crm) ? json({ ok: true }) : json({ ok: false, error: 'server' }, 502);
     }
     return json({ ok: true });
   } catch (err) {
     console.error(err);
-    return json({ ok: false, error: 'server' }, 502);
+    return (await crm) ? json({ ok: true }) : json({ ok: false, error: 'server' }, 502);
+  } finally {
+    // The function may be frozen once it answers, so the CRM call has to end first.
+    await crm;
   }
 }
 

@@ -87,7 +87,7 @@ function devContactApi() {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '');
-      for (const key of ['RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM']) {
+      for (const key of ['RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM', 'CRM_INTAKE_URL', 'CRM_INTAKE_SECRET']) {
         if (env[key] && !process.env[key]) process.env[key] = env[key];
       }
       if (!process.env.RESEND_API_KEY) {

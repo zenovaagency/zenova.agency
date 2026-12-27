@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readVisit } from '../lib/visit';
 import { BUDGETS, TIMELINES } from '../data/site';
 
 /**
@@ -170,6 +171,8 @@ export default function ContactBuilder({
   const [timeline, setTimeline] = useState('');
   const [note, setNote] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
+  /** The scope option they came from, as written into the note. */
+  const [plan, setPlan] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
@@ -184,9 +187,10 @@ export default function ContactBuilder({
     const q = new URLSearchParams(window.location.search);
     const match = services.find((s) => s.slug === q.get('service'));
     if (match) setPicked([match.title]);
-    const plan = plans[q.get('plan') ?? ''];
-    if (plan) {
-      setNote(`Scope option: ${plan}`);
+    const chosen = plans[q.get('plan') ?? ''];
+    if (chosen) {
+      setPlan(chosen);
+      setNote(`Scope option: ${chosen}`);
       setNoteOpen(true);
     }
   }, [prefill, services, plans]);
@@ -251,10 +255,13 @@ export default function ContactBuilder({
           email: email.trim(),
           company: company.trim(),
           service,
+          // Theirs to delete from the note, and then we do not send it either.
+          plan: plan && note.includes(plan) ? plan : '',
           budget,
           timeline,
           message,
           page: window.location.href,
+          visit: readVisit(),
           website: trap.current?.value ?? '',
           elapsedMs: Date.now() - shownAt.current,
         }),
@@ -298,6 +305,7 @@ export default function ContactBuilder({
     setTimeline('');
     setNote('');
     setNoteOpen(false);
+    setPlan('');
     setErrors({});
     setStatus('idle');
     shownAt.current = Date.now();
