@@ -180,7 +180,7 @@ const fallbackSrc = landWebp.srcSet.values.find((v) => v.transform.width === 192
   <div class="hero-top container-z relative text-center">
     <h1 class="hero-title text-ink">
       <span class="hero-line hero-in" style="--d:200ms">{HERO.headline}</span>
-      <span class="hero-line hero-in" style="--d:320ms"><em class="accent-serif">{HERO.headlineAccent}</em></span>
+      <span class="hero-line hero-in" style="--d:320ms">{HERO.headlineAccent}</span>
     </h1>
     <p class="hero-sub hero-in" style="--d:480ms">{HERO.sub}</p>
   </div>
@@ -275,12 +275,6 @@ const fallbackSrc = landWebp.srcSet.values.find((v) => v.transform.width === 192
   }
   .hero-line {
     display: block;
-  }
-  /* The serif line runs a touch larger: Instrument Serif sits small next to
-     Geist at the same size. */
-  .hero-title em {
-    font-size: 1.08em;
-    line-height: 1;
   }
 
   .hero-sub {

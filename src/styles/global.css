@@ -47,7 +47,6 @@
   --color-blush-soft: #ececec;
 
   --font-display: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   --radius-xs: 8px;
   --radius-sm: 12px;
@@ -224,12 +223,6 @@
     content: ']';
   }
 
-  .accent-serif {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-  }
 
   /* Gradient text. Only ever used on display-size type, where the
      effective contrast of the darkest stop still clears AA. */
@@ -325,8 +318,7 @@ html.lenis body {
    clipped by the overflow that creates the mask: the bottom pair for
    descenders, the side pair for letters that hang past the line's advance
    width. Headlines set with negative letter-spacing (-0.04em to -0.065em)
-   shrink to a box that ends before the last letter's ink does, and italic
-   serif accents overhang as well. Each pair nets to zero, so layout, line
+   shrink to a box that ends before the last letter's ink does. Each pair nets to zero, so layout, line
    breaks and centring are unchanged. SplitType gives each line width: 100%,
    so content-box keeps that width for the text and adds the padding outside
    it; with border-box the padding would eat into the line and re-wrap it. */

@@ -3,7 +3,7 @@
  * The opening band on every route except the home page.
  *
  * Same ground and voice as the home hero: flat paper, a [ bracket ] label, a
- * big headline whose second line is the serif italic, and one short paragraph
+ * big headline over two lines, and one short paragraph
  * beside it. No wash, no gradient, no script of its own.
  *
  * `angle` and `intro.wash` come from the old gradient headers. They are still
@@ -69,7 +69,7 @@ const crumbs: Crumb[] = trail ? [{ label: 'Home', href: '/' }, ...trail] : [];
         {intro.headline}{intro.accent && (
           <>
             <br />
-            <em class="accent-serif">{intro.accent}</em>
+            {intro.accent}
           </>
         )}
       </h1>
