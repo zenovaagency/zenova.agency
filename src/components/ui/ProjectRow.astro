@@ -29,7 +29,8 @@ interface Props {
   summary: string;
   /** Tools. Shown as a list on the card and as chips on `next`. */
   tags?: string[];
-  image?: { src: AnyImage; alt: string };
+  /** `backdrop`: show the picture whole on this colour instead of cropping it. */
+  image?: { src: AnyImage; alt: string; backdrop?: string };
   motif?: MotifKind;
   variant?: 'row' | 'next';
   /** Picture on the left, words on the right (desktop). */
@@ -119,7 +120,10 @@ const next = variant === 'next';
     }
   </span>
 
-  <span class="pr__media">
+  <span
+    class:list={['pr__media', image?.backdrop && 'pr__media--whole']}
+    style={image?.backdrop ? `background:${image.backdrop}` : undefined}
+  >
     {
       image ? (
         <Picture
@@ -172,6 +176,17 @@ const next = variant === 'next';
     object-fit: cover;
     object-position: center top;
     transition: transform 900ms var(--ease-out-expo);
+  }
+  /* Shown whole, as a sheet resting on the backdrop. */
+  .pr__media--whole {
+    display: grid;
+    place-items: center;
+  }
+  .pr__media--whole :global(img) {
+    width: 88%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 20px 48px -16px rgb(10 10 10 / 0.32);
   }
   .pr__ph {
     position: absolute;

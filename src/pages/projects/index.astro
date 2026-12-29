@@ -71,7 +71,7 @@ const hasDemos = hasSamples(projects);
                     serviceTitle={SERVICES.find((s) => s.slug === p.service)?.title ?? ''}
                     summary={p.summary}
                     tags={p.stack.slice(0, 3)}
-                    image={p.image ? { src: p.image.src, alt: p.image.alt } : undefined}
+                    image={p.image}
                     motif={p.motif}
                     flip={i % 2 === 1}
                     loading={i < 2 ? 'eager' : 'lazy'}

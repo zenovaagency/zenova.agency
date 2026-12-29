@@ -36,7 +36,9 @@ export const TRUPLEXY_IMAGES = {
   },
   ogCard: {
     remote: true,
-    src: 'https://truplexy.com/og-card.png',
+    // The same address as truplexy.com's own og:image tag, version included, so
+    // apps that kept the older card under the plain address fetch this one.
+    src: 'https://truplexy.com/og-card.png?v=2',
     width: 1200,
     height: 630,
     alt: 'Truplexy: Support your customers 24/7. A human-like AI assistant on every channel, and one platform for your team, beside a sample chat.',

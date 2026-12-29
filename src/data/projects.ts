@@ -148,6 +148,11 @@ export interface Project {
     wide: AnyImage;
     full: AnyImage;
     alt: string;
+    /**
+     * Set this when the picture is not 10:9 and must not be cropped, such as a
+     * 1200x630 social card. The cards then show it whole, on this colour.
+     */
+    backdrop?: string;
   };
   /**
    * Pictures that rotate in the detail page's showcase instead of `image`,
@@ -168,11 +173,12 @@ export const PROJECTS: Project[] = [
     url: 'https://truplexy.com',
     motif: 'inbox',
     image: {
-      src: TRUPLEXY_IMAGES.inbox,
-      small: TRUPLEXY_IMAGES.inbox,
-      wide: TRUPLEXY_IMAGES.inbox,
-      full: TRUPLEXY_IMAGES.inbox,
-      alt: TRUPLEXY_IMAGES.inbox.alt,
+      src: TRUPLEXY_IMAGES.ogCard,
+      small: TRUPLEXY_IMAGES.ogCard,
+      wide: TRUPLEXY_IMAGES.ogCard,
+      full: TRUPLEXY_IMAGES.ogCard,
+      alt: TRUPLEXY_IMAGES.ogCard.alt,
+      backdrop: '#d5d3ea',
     },
     gallery: TRUPLEXY_SHOWCASE,
     ogImage: { src: TRUPLEXY_IMAGES.ogCard.src, alt: TRUPLEXY_IMAGES.ogCard.alt },

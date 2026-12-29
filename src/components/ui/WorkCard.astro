@@ -17,7 +17,8 @@ interface Props {
   year: string;
   /** What kind of entry it is, or its service. Shown on the right of the label. */
   tag?: string;
-  image?: { src: AnyImage; alt: string };
+  /** `backdrop`: show the picture whole on this colour instead of cropping it. */
+  image?: { src: AnyImage; alt: string; backdrop?: string };
   sizes?: string;
   loading?: 'eager' | 'lazy';
   class?: string;
@@ -26,7 +27,10 @@ const { href, title, year, tag, image, sizes = '(min-width: 1024px) 50vw, 100vw'
 ---
 
 <a href={href} class:list={['wc', className]} aria-label={tag ? `${title}, ${tag}` : title}>
-  <span class="wc__media">
+  <span
+    class:list={['wc__media', image?.backdrop && 'wc__media--whole']}
+    style={image?.backdrop ? `background:${image.backdrop}` : undefined}
+  >
     {
       image ? (
         <Picture src={image.src} alt={image.alt} widths={[480, 720, 960, 1280]} sizes={sizes} loading={loading} />
@@ -77,6 +81,19 @@ const { href, title, year, tag, image, sizes = '(min-width: 1024px) 50vw, 100vw'
     object-fit: cover;
     object-position: center top;
     transition: transform 700ms var(--ease-out-expo);
+  }
+  /* Shown whole, as a sheet resting on the backdrop, centred in the space
+     above the label. */
+  .wc__media--whole {
+    display: grid;
+    place-items: center;
+    padding-bottom: 96px;
+  }
+  .wc__media--whole :global(img) {
+    width: 88%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 20px 48px -16px rgb(10 10 10 / 0.32);
   }
   @media (hover: hover) {
     .wc:hover .wc__media :global(img) {
@@ -138,6 +155,9 @@ const { href, title, year, tag, image, sizes = '(min-width: 1024px) 50vw, 100vw'
   @media (max-width: 639px) {
     .wc__media {
       border-radius: 16px;
+    }
+    .wc__media--whole {
+      padding-bottom: 56px;
     }
     .wc__meta {
       height: 56px;

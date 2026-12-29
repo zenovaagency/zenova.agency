@@ -300,7 +300,7 @@ const title = `${service.title} — Scope, Process and Timeline | Zenova`;
                     title={p.title}
                     year={p.year}
                     tag={p.client ?? KIND_LABEL[projectKind(p)]}
-                    image={p.image ? { src: p.image.src, alt: p.image.alt } : undefined}
+                    image={p.image}
                     sizes="(min-width: 640px) 50vw, 100vw"
                   />
                 </li>
