@@ -4,10 +4,12 @@
  * A product is not a service and not a portfolio entry:
  *   - SERVICES (data/site.ts) is work we do for a client and hand over.
  *   - PROJECTS (data/projects.ts) is the write-up of how something was built.
- *   - PRODUCTS is what a business can sign up for today.
+ *   - PRODUCTS is what a business can subscribe to today, by signing up on the
+ *     product's site or by asking there for a demo.
  *
  * WHAT IS VERIFIED. Every field below was checked against the product's own
- * public site on 2026-10-20. Nothing here goes beyond what that site says.
+ * public site: Truplexy on 2026-10-20, Qrafe on 2026-12-29. Nothing here goes
+ * beyond what that site says.
  *
  * WHAT IS DELIBERATELY ABSENT
  *   - Prices, plan names and trial terms. They belong to the product's own
@@ -15,15 +17,16 @@
  *     stale silently and contradict it.
  *   - Customer counts, ratings, resolution rates or any other metric. None are
  *     published, so none are claimed.
+ *   - Online payment in Qrafe. Its FAQ says that is not available yet.
  *   - Any suggestion that a subscription comes with an agency engagement. It
- *     does not; PRODUCT_FAQS in data/site.ts says so in plain words.
+ *     does not: it is a separate purchase, on the product's own terms.
  *
  * TO ADD A PRODUCT: add an entry with a real, public destination. Do not add a
- * placeholder for something unreleased; the Products page and the home band
- * render one block per entry, so an empty slot would be visible.
+ * placeholder for something unreleased: the home page shows one card per entry
+ * and the footer one link, both straight to the product's own site.
  */
 
-import { TRUPLEXY_GALLERY, type Gallery } from '../lib/remote-image';
+import { QRAFE_COVER, TRUPLEXY_COVER, type Cover } from '../lib/remote-image';
 
 export interface Product {
   slug: string;
@@ -32,36 +35,17 @@ export interface Product {
   category: string;
   /** One line. */
   tagline: string;
-  whatItDoes: string;
-  whoFor: string;
-  /** The problems it removes, in the customer's terms. */
-  problems: string[];
-  /** The same problems as one sentence, for the compact home-page block. */
-  problemSummary: string;
-  channels: string[];
-  integrations: string[];
-  developer: string[];
-  /** Plain-language status. "Live" only when anyone can sign up today. */
-  availability: string;
-  status: 'live' | 'beta' | 'waitlist';
+  /** The product's own site. The whole card links here. */
   url: string;
-  docsUrl?: string;
-  /** The /project write-up of how it was built, if there is one. */
-  caseStudy?: string;
   /**
-   * The pictures that rotate in the home Products band and on /products.
-   * Live images from the product's own site (lib/remote-image.ts) keep them
-   * current without a rebuild.
+   * The product's picture, on the home page card, in a 1200x630 frame. Its
+   * social card fits whole. A full app screen (1440x900) needs a `phone` in
+   * front: the card then enlarges it to be readable. A live image
+   * from the product's own site (lib/remote-image.ts) stays current without a
+   * rebuild.
    */
-  gallery: Gallery;
+  cover: Cover;
 }
-
-/**
- * Where a product's "details" link goes. Today every product is a section of
- * /products. When products get their own pages (/products/<slug>), change this
- * one line and the home band follows.
- */
-export const productHref = (p: Product): string => `/products#${p.slug}`;
 
 export const PRODUCTS: Product[] = [
   {
@@ -69,34 +53,16 @@ export const PRODUCTS: Product[] = [
     name: 'Truplexy',
     category: 'AI customer support platform',
     tagline: 'An AI assistant on every channel your customers use, and one inbox for your team.',
-    whatItDoes:
-      'Answers customer questions from your own docs and policies, on every channel you connect, and brings every conversation into one inbox. When a person is needed, it hands over with the whole conversation attached.',
-    whoFor:
-      'Businesses that support customers on more than one channel, from small teams to larger support organisations.',
-    problems: [
-      'Switching between a separate app for every channel',
-      'Messages that get missed or answered twice',
-      'Questions that arrive outside business hours',
-      'Chatbots that leave people stuck with no way to reach a person',
-    ],
-    problemSummary:
-      'A separate app for every channel, missed messages, questions after hours, and chatbots that leave customers stuck.',
-    channels: ['Website chat', 'WhatsApp', 'Messenger', 'Instagram', 'Telegram', 'Discord', 'Email'],
-    integrations: [
-      'Shopify',
-      'WooCommerce',
-      'WordPress',
-      'HubSpot',
-      'Zendesk',
-      'Slack',
-      'Microsoft Teams',
-    ],
-    developer: ['REST API', 'Webhooks', 'Website chat SDK'],
-    availability: 'Live. Businesses sign up directly on truplexy.com.',
-    status: 'live',
     url: 'https://truplexy.com',
-    docsUrl: 'https://truplexy.com/docs',
-    caseStudy: '/project/truplexy',
-    gallery: TRUPLEXY_GALLERY,
+    cover: TRUPLEXY_COVER,
+  },
+  {
+    slug: 'qrafe',
+    name: 'Qrafe',
+    category: 'QR table ordering for restaurants',
+    tagline:
+      'Guests scan a QR code and order from their own phones, and the kitchen and waiters see every order live.',
+    url: 'https://qrafe.com',
+    cover: QRAFE_COVER,
   },
 ];

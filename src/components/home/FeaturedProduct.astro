@@ -1,269 +1,225 @@
 ---
-import Button from '../ui/Button.astro';
 import TextLink from '../ui/TextLink.astro';
-import ProductShot from '../ui/ProductShot.astro';
-import ImageViewer from '../ui/ImageViewer.astro';
-import { PRODUCTS, productHref } from '../../data/products';
-import { viewerAttrs } from '../../lib/viewer-attrs';
+import Picture from '../ui/Picture.astro';
+import { PRODUCTS } from '../../data/products';
 
 /**
- * Our own products, right after the services: proof that the team behind
- * client work also builds and runs software of its own.
+ * Our own products, right after the services: proof that the team behind client
+ * work also builds and runs software of its own.
  *
- * Built for one to three products. Each entry in PRODUCTS becomes one full-width
- * dark card: text on one side, the live screenshots in a browser frame on the
- * other. With several, the cards stack, the picture side alternates and each
- * gets a "01 / 03" counter. Add a product in data/products.ts and it appears;
- * nothing here needs to change.
+ * One compact card per entry in PRODUCTS (data/products.ts). Add an entry there
+ * and it appears here; the layout follows the count:
  *
- * "Product details" goes through productHref(), so when products get their own
- * pages it is a one-line change in data/products.ts. No prices or metrics
- * appear: see the header of that file for what is deliberately left out.
+ *   1        one wide card, picture beside the text
+ *   2 or 4   two cards to a row, picture above the text
+ *   3 or 5+  three cards to a row
+ *
+ * The whole card opens the product's own site in a new tab; there is no
+ * product page on this one. The text link is the real link (one tab stop, one
+ * entry in a screen reader's list) and .fp-cover stretches it to the card for
+ * the pointer. No prices or metrics: see the header of the data file.
  */
-const host = (url: string) => new URL(url).host;
-const zooms = await Promise.all(
-  PRODUCTS.map((p) => Promise.all(p.gallery.slides.map((s) => viewerAttrs(s.image, s.alt)))),
-);
-const statusLabel = { live: 'Live', beta: 'Beta', waitlist: 'Waitlist' } as const;
-const SHOWN_CHANNELS = 5;
-const pad = (n: number) => String(n).padStart(2, '0');
-const many = PRODUCTS.length > 1;
+const count = PRODUCTS.length;
+const cols = count === 1 ? 1 : count === 2 || count === 4 ? 2 : 3;
+const sizes = {
+  1: '(min-width: 1280px) 580px, (min-width: 768px) 46vw, 92vw',
+  2: '(min-width: 1280px) 580px, (min-width: 768px) 46vw, 92vw',
+  3: '(min-width: 1280px) 380px, (min-width: 768px) 46vw, 92vw',
+}[cols];
 ---
 
 {
-  PRODUCTS.length > 0 && (
+  count > 0 && (
     <section id="product" class="section-y relative" aria-labelledby="product-title">
       <div class="container-z">
-        <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-          <div>
-            <p class="bracket text-ink-soft" data-reveal>
-              {many ? 'Our products' : 'Our product'}
-            </p>
-            <h2 id="product-title" class="h1 mt-5 text-ink" data-split>
-              We build for clients,
-              <br />
-              <span class="text-ink-faint">and we run our own.</span>
-            </h2>
-          </div>
-          <div data-reveal>
-            <TextLink href="/products">All products</TextLink>
-          </div>
-        </div>
+        <p class="bracket text-ink-soft" data-reveal>What we run</p>
+        <h2 id="product-title" class="h1 mt-5 text-ink" data-split>
+          {count > 1 ? 'Our products.' : 'Our product.'}
+        </h2>
 
-        <div class="mt-12 flex flex-col gap-5 lg:mt-16">
-          {PRODUCTS.map((p, i) => {
-            const extra = p.channels.length - SHOWN_CHANNELS;
-            return (
-              <article
-                id={many ? `product-${p.slug}` : undefined}
-                class:list={['fp-card', i % 2 === 1 && 'fp-card--flip']}
-                aria-label={p.name}
-                data-reveal
-              >
-                <div class="fp-card__text">
-                  <div class="flex items-center justify-between gap-4">
-                    <p class="fp-meta">
-                      <span class="fp-status">
-                        <span class="fp-status__dot" aria-hidden="true" />
-                        {statusLabel[p.status]}
-                      </span>
-                      <span>{p.category}</span>
-                    </p>
-                    {many && (
-                      <p class="fp-count" aria-hidden="true">
-                        {pad(i + 1)} <span>/ {pad(PRODUCTS.length)}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <h3 class="fp-name">{p.name}</h3>
-                  <p class="fp-tagline">{p.tagline}</p>
-
-                  <p class="fp-removes">
-                    <span>What it removes</span>
-                    {p.problemSummary}
-                  </p>
-
-                  <ul class="fp-chips" aria-label="Channels">
-                    {p.channels.slice(0, SHOWN_CHANNELS).map((c) => (
-                      <li>{c}</li>
-                    ))}
-                    {extra > 0 && <li class="fp-chips__more">+{extra} more</li>}
-                  </ul>
-
-                  <div class="fp-actions">
-                    <Button href={p.url} size="lg" arrow="split" external>
-                      Explore {p.name}
-                    </Button>
-                    <TextLink href={productHref(p)} tone="on-dark">
-                      Product details
-                    </TextLink>
-                  </div>
+        <ul class="fp-list" data-cols={cols}>
+          {PRODUCTS.map((p, i) => (
+            <li class="fp-card" data-reveal data-reveal-delay={(i % cols) * 0.06}>
+              <div class:list={['fp-media', p.cover.phone && 'fp-media--phone']}>
+                <Picture
+                  src={p.cover.image}
+                  alt={p.cover.alt}
+                  widths={[480, 720, 960, 1200]}
+                  sizes={sizes}
+                  class="fp-shot"
+                />
+                {p.cover.phone && (
+                  <span class="fp-phone">
+                    <Picture src={p.cover.phone} alt="" widths={[240, 480]} sizes="200px" />
+                  </span>
+                )}
+              </div>
+              <div class="fp-text">
+                <p class="fp-category">{p.category}</p>
+                <h3 class="fp-name">{p.name}</h3>
+                <p class="fp-tagline">{p.tagline}</p>
+                <div class="fp-actions">
+                  <TextLink href={p.url} external>Explore {p.name}</TextLink>
                 </div>
-
-                <div class="fp-card__shot">
-                  <ProductShot
-                    gallery={p.gallery}
-                    name={p.name}
-                    domain={host(p.url)}
-                    tone="dark"
-                    sizes="(min-width: 1024px) 55vw, 92vw"
-                    zooms={zooms[i]}
-                  />
-                </div>
-              </article>
-            );
-          })}
-        </div>
+              </div>
+              <a href={p.url} target="_blank" rel="noopener" class="fp-cover" tabindex="-1" aria-hidden="true"></a>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <ImageViewer />
     </section>
   )
 }
 
 <style>
-  .fp-card {
+  .fp-list {
     display: grid;
-    gap: 32px;
-    padding: 24px;
-    border-radius: 32px;
-    background: var(--color-ink);
-    color: #ffffff;
-    overflow: hidden;
-  }
-  @media (min-width: 640px) {
-    .fp-card {
-      padding: 36px;
-    }
-  }
-  @media (min-width: 1024px) {
-    .fp-card {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: center;
-      gap: 56px;
-      padding: 48px;
-    }
-    .fp-card--flip {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-    .fp-card--flip .fp-card__text {
-      order: 2;
-    }
-  }
-  .fp-card__shot {
-    min-width: 0;
-  }
-
-  .fp-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: rgb(255 255 255 / 0.7);
-  }
-  .fp-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.28);
-    color: #ffffff;
-  }
-  .fp-status__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--color-brand);
-  }
-  .fp-count {
-    font-size: 0.875rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-brand);
-  }
-  .fp-count span {
-    color: rgb(255 255 255 / 0.45);
-  }
-
-  .fp-name {
-    margin-top: 28px;
-    font-size: clamp(2.75rem, 5vw, 4.25rem);
-    font-weight: 500;
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-  }
-  .fp-tagline {
-    margin-top: 20px;
-    max-width: 34ch;
-    font-size: 1.1875rem;
-    line-height: 1.4;
-    color: rgb(255 255 255 / 0.92);
-  }
-  .fp-removes {
-    margin-top: 22px;
-    padding-top: 20px;
-    border-top: 1px solid rgb(255 255 255 / 0.16);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    color: rgb(255 255 255 / 0.68);
-  }
-  .fp-removes span {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--color-brand);
-  }
-
-  .fp-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 24px;
+    gap: 16px;
+    margin-top: 40px;
     padding: 0;
     list-style: none;
   }
-  .fp-chips li {
-    padding: 8px 13px;
-    border-radius: 8px;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    font-size: 0.8125rem;
-    line-height: 1;
-    color: #ffffff;
-  }
-  .fp-chips__more {
-    border-color: transparent !important;
-    color: rgb(255 255 255 / 0.6) !important;
-    padding-inline: 4px !important;
-  }
 
-  /* The lime button normally fills black on hover, which vanishes into this
-     black card (and its black focus ring does too). Here it fills white
-     instead and keeps a lime ring, so the edge stays visible in every state. */
-  .fp-actions :global(.btn--primary) {
-    --b-ring: var(--color-brand);
-    --f-bg: #ffffff;
-    --f-fg: var(--color-ink);
-    --f-chip-bg: var(--color-ink);
-    --f-chip-fg: var(--color-brand);
-  }
-  .fp-actions :global(.btn--primary:focus-visible) {
-    outline-color: var(--color-brand);
-  }
-
-  .fp-actions {
+  .fp-card {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 28px;
-    margin-top: 32px;
+    flex-direction: column;
+    padding: 10px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    transition: border-color 320ms var(--ease-out-expo);
+  }
+  .fp-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  /* The card is one link: keyboard focus marks its edge as hover does, and
+     hovering anywhere on it plays the text link's hover. */
+  .fp-card:has(.text-link:focus-visible) {
+    border-color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    .fp-card:hover {
+      border-color: var(--color-ink);
+    }
+    .fp-card:hover :global(.text-link__label) {
+      background-size:
+        100% 2px,
+        100% 1px;
+    }
+    .fp-card:hover :global(.btn__icon--external) {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  /* One frame for every product, a social card's ratio, so the names line up
+     across a row. A picture of that ratio shows whole. */
+  .fp-media {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1200 / 630;
+    border-radius: calc(var(--radius-lg) - 10px);
+    background: var(--color-paper);
+  }
+  /* Drawn over the picture: a pale screenshot has no edge of its own on a
+     white card. */
+  .fp-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(10 10 10 / 0.07);
+  }
+  .fp-media :global(.fp-shot) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  /* With a phone in front, the picture is a full app screen. It is enlarged
+     from its top left corner and runs off the right and bottom, so its text
+     can be read at card size. */
+  .fp-media--phone :global(.fp-shot) {
+    width: 137%;
+    max-width: none;
+    height: auto;
+  }
+  /* The phone, cut off by the bottom of the frame. Sized in cqi, the frame's
+     own width, so its corners keep their shape on any card. */
+  .fp-phone {
+    position: absolute;
+    top: 12%;
+    right: 4cqi;
+    width: 31cqi;
+    padding: 1cqi;
+    border-radius: 4.4cqi;
+    background: var(--color-ink);
+    box-shadow: 0 18px 44px -10px rgb(10 10 10 / 0.38);
+  }
+  .fp-phone :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 3.4cqi;
+  }
+
+  .fp-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 22px 14px 14px;
+  }
+  .fp-category {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-ink-muted);
+  }
+  .fp-name {
+    margin-top: 6px;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .fp-tagline {
+    margin-top: 10px;
+    max-width: 28rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+  /* Pinned to the bottom, so the links line up across a row too. */
+  .fp-actions {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .fp-list[data-cols='2'],
+    .fp-list[data-cols='3'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* A single product: picture beside the text. */
+    .fp-list[data-cols='1'] .fp-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .fp-list[data-cols='1'] .fp-text {
+      padding: 14px clamp(20px, 4vw, 56px);
+    }
+    .fp-list[data-cols='1'] .fp-name {
+      font-size: clamp(2rem, 3.5vw, 2.75rem);
+    }
+  }
+  @media (min-width: 1100px) {
+    .fp-list[data-cols='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 </style>

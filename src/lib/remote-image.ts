@@ -34,23 +34,39 @@ export const TRUPLEXY_IMAGES = {
     height: 1520,
     alt: 'Truplexy’s unified inbox: six sample conversations from website chat, WhatsApp, Instagram, Telegram, Messenger and email, with an AI summary of the one waiting for the team.',
   },
-  handoff: {
-    remote: true,
-    src: 'https://truplexy.com/gallery-2-handoff.png',
-    width: 2540,
-    height: 1520,
-    alt: 'A sample Truplexy chat: the assistant answers a returns question with its source, then hands a refund request to a billing agent with the full thread attached.',
-  },
   ogCard: {
     remote: true,
     src: 'https://truplexy.com/og-card.png',
     width: 1200,
     height: 630,
-    alt: 'Truplexy: Every channel. One platform. A human-like AI assistant on every channel, and one platform for your team.',
+    alt: 'Truplexy: Support your customers 24/7. A human-like AI assistant on every channel, and one platform for your team, beside a sample chat.',
   },
 } as const satisfies Record<string, RemoteImage & { alt: string }>;
 
-/** One picture in a rotating <Slides> set. */
+/**
+ * Qrafe's own product pictures, published on qrafe.com and hotlinked for the
+ * same reason. Its social card is black text on white, which disappears on a
+ * white card, so the home page shows the product itself: the manager's floor
+ * screen with a guest's phone order in front of it.
+ */
+export const QRAFE_IMAGES = {
+  floor: {
+    remote: true,
+    src: 'https://qrafe.com/landing/hero-floor-1440.webp',
+    width: 1440,
+    height: 900,
+    alt: 'Qrafe’s floor screen for a sample restaurant, showing which tables are seated, and in front of it a guest’s phone with their order.',
+  },
+  /** Decorative: the floor picture's alt text describes the pair. */
+  order: {
+    remote: true,
+    src: 'https://qrafe.com/landing/hero-order.webp',
+    width: 780,
+    height: 1600,
+  },
+} as const satisfies Record<string, RemoteImage & { alt?: string }>;
+
+/** One picture with its alt text, on its own or in a rotating <Slides> set. */
 export interface Slide {
   image: AnyImage;
   alt: string;
@@ -68,8 +84,22 @@ export interface Gallery {
 
 const slide = ({ alt, ...image }: RemoteImage & { alt: string }): Slide => ({ image, alt });
 
-/** All three, in turn: the social card's headline first, then the inbox and the handoff. */
-export const TRUPLEXY_GALLERY: Gallery = {
+/**
+ * A product's picture on its home page card (components/home/FeaturedProduct.astro).
+ * `phone` is an optional phone screen, laid over the right of the picture; the
+ * alt text covers both.
+ */
+export interface Cover extends Slide {
+  phone?: AnyImage;
+}
+
+/** Truplexy's social card. */
+export const TRUPLEXY_COVER: Cover = slide(TRUPLEXY_IMAGES.ogCard);
+/** Qrafe's floor screen, with the guest's phone in front. */
+export const QRAFE_COVER: Cover = { ...slide(QRAFE_IMAGES.floor), phone: QRAFE_IMAGES.order };
+
+/** One sharp still for the large frame on /project/truplexy. With a single slide, <Slides> does not rotate. */
+export const TRUPLEXY_SHOWCASE: Gallery = {
   background: '#f6f3ee',
-  slides: [slide(TRUPLEXY_IMAGES.ogCard), slide(TRUPLEXY_IMAGES.inbox), slide(TRUPLEXY_IMAGES.handoff)],
+  slides: [slide(TRUPLEXY_IMAGES.inbox)],
 };

@@ -44,7 +44,7 @@
  */
 
 import type { MotifKind, ServiceSlug } from './site';
-import { TRUPLEXY_GALLERY, TRUPLEXY_IMAGES, type AnyImage, type Gallery, type Slide } from '../lib/remote-image';
+import { TRUPLEXY_IMAGES, TRUPLEXY_SHOWCASE, type AnyImage, type Gallery, type Slide } from '../lib/remote-image';
 // Maison Vérane
 import maisonThumb from '../assets/works/maison-verane-luxury-real-estate-website.webp';
 import maison1 from '../assets/works/maison-verane-luxury-real-estate-website-01-hero.webp';
@@ -174,7 +174,7 @@ export const PROJECTS: Project[] = [
       full: TRUPLEXY_IMAGES.inbox,
       alt: TRUPLEXY_IMAGES.inbox.alt,
     },
-    gallery: TRUPLEXY_GALLERY,
+    gallery: TRUPLEXY_SHOWCASE,
     ogImage: { src: TRUPLEXY_IMAGES.ogCard.src, alt: TRUPLEXY_IMAGES.ogCard.alt },
     summary:
       'Our own AI customer support platform: one assistant on every channel, one inbox for the team, a person when it matters.',

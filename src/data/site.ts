@@ -62,14 +62,14 @@ export const TIMELINES = ['As soon as possible', 'In 1–3 months', 'In 3–6 mo
  * Primary navigation. Every entry is a real route — nothing here points at an
  * in-page id, so a link works the same from any page on the site.
  *
- * The header carries the two halves of the business — what we build for
- * clients (Services) and what we build for ourselves (Products) — then the
- * proof (Work) and who we are (About). Blog and Careers are secondary and
- * live in the footer, the sitemap and PageNav's chain.
+ * The header carries what we build for clients (Services), then the proof
+ * (Projects) and who we are (About). Our own products have no page here: the
+ * home page card and the footer link straight to each product's own site. Blog
+ * and Careers are secondary and live in the footer, the sitemap and PageNav's
+ * chain.
  */
 export const NAV = [
   { label: 'Services', href: '/services' },
-  { label: 'Products', href: '/products' },
   { label: 'Projects', href: '/projects' },
   { label: 'About', href: '/about' },
 ];
@@ -302,31 +302,6 @@ export const AGENCY_FAQS = [
 ];
 
 /**
- * Product questions are kept apart from agency ones on purpose: a buyer who
- * hires Zenova and a business that subscribes to Truplexy are making
- * different purchases. Billing, plans and onboarding detail stay on the
- * product's own site — see the header of data/products.ts.
- */
-export const PRODUCT_FAQS = [
-  {
-    q: 'What is the difference between your services and your products?',
-    a: 'Services are projects we build for you: you pay for the work and own the result. Products are software we build and run ourselves: you subscribe and use them, and we keep them running and improving.',
-  },
-  {
-    q: 'Is Truplexy included when we hire Zenova?',
-    a: 'No. Truplexy is a separate subscription with its own plans, billing and terms on truplexy.com. An agency project does not include it, and you do not need it to work with us.',
-  },
-  {
-    q: 'Where do I find Truplexy pricing, setup and support?',
-    a: 'On truplexy.com: the plans, the setup guides for each channel, the API documentation and the terms are all there, and questions go to the Truplexy team at hello@truplexy.com.',
-  },
-  {
-    q: 'Can you build a custom integration that connects to Truplexy?',
-    a: 'Truplexy has a REST API and webhooks for exactly this. If you want us to build the integration for you, that is an agency project like any other, scoped and priced on its own.',
-  },
-];
-
-/**
  * The three principles. `title` and `blurb` are the original, real copy and
  * run on the home page and /about; `body` was written for /about/values,
  * which needs more than one line per principle to be worth its own page.
@@ -476,10 +451,9 @@ export interface PageIntro {
   description: string;
 }
 
-/** The five section index pages, plus the two About sub-pages. */
+/** The section index pages, plus the two About sub-pages. */
 export type PageKey =
   | 'services'
-  | 'products'
   | 'work'
   | 'blog'
   | 'careers'
@@ -502,16 +476,6 @@ export const PAGES: Record<PageKey, PageIntro> = {
     // services this site does not offer (startup support, content, ops).
     description:
       'Web development, app development, AI automation, and digital marketing — what each one includes, how long it takes, and what you own at the end.',
-  },
-  products: {
-    eyebrow: 'Our products',
-    headline: 'Software we build,',
-    accent: 'and run, ourselves.',
-    sub: 'Alongside client projects we design, ship and operate our own software. You subscribe to a product instead of commissioning it, and we keep it running.',
-    wash: 6,
-    title: 'Products — Software Built and Run by Zenova | Zenova',
-    description:
-      'The software products Zenova builds and operates, starting with Truplexy, an AI customer support platform for businesses that answer customers on more than one channel.',
   },
   /*
    * Rewritten when /work became a portfolio. Its previous copy ("Not a deck.

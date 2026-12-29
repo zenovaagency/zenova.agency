@@ -147,11 +147,11 @@ export default defineConfig({
 
   integrations: [
     react(),
-    // The /process entry below builds a meta-refresh stub, not a page. Keeping
-    // it out of the sitemap stops crawlers being handed a URL whose only job
-    // is to send them somewhere else.
+    // The redirects below build meta-refresh stubs, not pages. Keeping them out
+    // of the sitemap stops crawlers being handed a URL whose only job is to
+    // send them somewhere else.
     sitemap({
-      filter: (page) => !page.includes('/process'),
+      filter: (page) => !/\/(process|products)\/?$/.test(page),
       // Google's documented format: the sitemaps.org namespace only. The site
       // has no news, image, video or hreflang entries to declare.
       namespaces: { news: false, xhtml: false, image: false, video: false },
@@ -168,8 +168,11 @@ export default defineConfig({
   // Static output has no server, so this emits an HTML stub with a zero-delay
   // meta refresh and a canonical link. Weaker than a 301, so vercel.json now
   // issues the real 301 in production; this stub only covers other hosts.
+  // /products went the same way: each product's card on the home page links
+  // straight to the product's own site.
   redirects: {
     '/process': '/about',
+    '/products': '/#product',
   },
 
   vite: {
