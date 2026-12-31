@@ -40,7 +40,8 @@ export const SITE = {
    */
   contactEndpoint: '/api/contact',
   careersEmail: 'careers@zenova.agency',
-  copyright: '© 2026 Zenova, Inc. All rights reserved.',
+  // The footer puts "©" and the current year in front of this.
+  copyright: 'Zenova, Inc. All rights reserved.',
   socials: [
     { label: 'Instagram', url: 'https://instagram.com/zenova.agency' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/company/zenovahq' },

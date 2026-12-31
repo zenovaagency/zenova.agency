@@ -3,7 +3,9 @@ import Logo from './Logo.astro';
 import { SITE, SERVICES } from '../../data/site';
 import { PRODUCTS } from '../../data/products';
 
-const year = new Date().getFullYear();
+// The year at build time. The script below corrects it in the browser, so a
+// page built last year never shows last year.
+const currentYear = () => new Date().getFullYear();
 
 // Secondary destinations live here rather than in the header: Blog and
 // Careers matter, but they are not where a buyer starts.
@@ -98,7 +100,7 @@ const link = 'text-ink-muted transition-colors hover:text-ink';
     </div>
 
     <div class="mt-16 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-      <p class="mono text-ink-faint">{SITE.copyright.replace('2026', String(year))}</p>
+      <p class="mono text-ink-faint">© <span data-current-year>{currentYear()}</span> {SITE.copyright}</p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <nav aria-label="Legal" class="mono flex items-center gap-5">
           <a href="/terms" class={link}>Terms</a>
@@ -195,7 +197,12 @@ const link = 'text-ink-muted transition-colors hover:text-ink';
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-wordmark]');
+  const currentYear = () => new Date().getFullYear();
+  document.querySelectorAll('[data-current-year]').forEach((el) => {
+    el.textContent = String(currentYear());
+  });
+
+  const root =document.querySelector<HTMLElement>('[data-wordmark]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (root && !reduced) {
